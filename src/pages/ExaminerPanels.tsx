@@ -1165,29 +1165,24 @@ export default function ExaminerPanels() {
               </div>
 
               <div className="p-5 sm:p-6 space-y-6">
-                {/* 1. Header Information Block */}
-                <div className="rounded-[12px] border border-[#d0d7de] dark:border-[#2a3847] bg-[#fafbfc] dark:bg-[#0e1622] p-4 sm:p-5 shadow-xs">
-                  <div className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#e2e8f0] dark:border-[#1e2a38] pb-2.5">
+                {/* 1. Header Information Block — flat hairline section */}
+                <div className="pb-5 border-b border-[#e2e8f0] dark:border-[#1e2a38]">
+                  <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
-                      <h3 className="text-[13px] font-bold text-[#1c2430] dark:text-[#e6edf3]">
-                        Panel Course & Academic Particulars
+                      <h3 className="text-[14px] font-semibold text-[#1c2430] dark:text-[#f1f5f9]">
+                        Panel Course &amp; Academic Particulars
                       </h3>
-                      <p className="text-[11px] text-[#64748b] dark:text-[#889cb0]">
+                      <p className="text-[12px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">
                         Select academic session, programme, and semester in sequential order to populate catalog courses.
                       </p>
                     </div>
 
                     {isHod && (
-                      <Link to="/hod/subjects" className="self-start sm:self-auto">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="h-7 px-2.5 text-[11px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] border-[#0d7a6b]/30 hover:bg-[#0d7a6b]/10 gap-1 rounded-md"
-                        >
-                          <BookOpen className="h-3 w-3" />
-                          <span>Add / Manage Subjects</span>
-                        </Button>
+                      <Link
+                        to="/hod/subjects"
+                        className="text-[12px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4 self-start sm:self-auto"
+                      >
+                        Add / Manage Subjects
                       </Link>
                     )}
                   </div>

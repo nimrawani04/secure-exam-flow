@@ -47,7 +47,7 @@ const alertTileStyles: Record<string, string> = {
 const inputWarm =
   'h-10 rounded-lg border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[13px] text-[#18202e] dark:text-[#e2eaf4] placeholder:text-[#a0aec0] dark:placeholder:text-[#3d5166] focus-visible:ring-[#0d7a6b]/30 focus-visible:border-[#0d7a6b]/50';
 const eyebrowWarm =
-  'text-[10px] font-bold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#3d5166]';
+  'text-[10px] font-bold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#94a3b8]';
 
 export function HODAlerts() {
   const { profile } = useAuth();
@@ -299,26 +299,22 @@ export function HODAlerts() {
       title={<>Teacher <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Alerts</em></>}
       description="Send department or subject-based notifications to teachers."
     >
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[2.2fr_1fr] items-start">
-        {/* ── Compose card ── */}
-        <div className="bg-white dark:bg-[#101820] border border-[#e8e2da] dark:border-[#1c2d3d] rounded-[14px] overflow-hidden">
-          <div className="px-5 pt-5 pb-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex items-start justify-between gap-3">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.8fr_1fr] items-start">
+        {/* ── Compose section (flat) ── */}
+        <div className="overflow-hidden">
+          <div className="pb-3 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex items-baseline justify-between gap-3">
             <div className="min-w-0">
-              <p className={eyebrowWarm}>Compose</p>
-              <h2 className="text-[13px] font-semibold text-[#18202e] dark:text-[#e2eaf4] mt-1">Compose alert</h2>
-              <p className="text-[11px] text-[#a0aec0] dark:text-[#3d5166] mt-1 leading-relaxed">
+              <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">Compose alert</h2>
+              <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">
                 Notify all teachers in your department or specific subject groups.
               </p>
             </div>
-            <Badge
-              variant="outline"
-              className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] rounded-full px-2.5 py-1 border ${alertPillStyles[alertType]}`}
-            >
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#0d7a6b] dark:text-[#2dd4bf]">
               {alertType}
-            </Badge>
+            </span>
           </div>
 
-          <div className="p-5 space-y-5">
+          <div className="pt-5 space-y-5">
             <div className="space-y-2">
               <Label htmlFor="alert-title" className={eyebrowWarm}>Title</Label>
               <Input
@@ -345,8 +341,8 @@ export function HODAlerts() {
                 className="min-h-[110px] rounded-lg border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[13px] leading-relaxed text-[#18202e] dark:text-[#e2eaf4] placeholder:text-[#a0aec0] dark:placeholder:text-[#3d5166] focus-visible:ring-[#0d7a6b]/30 focus-visible:border-[#0d7a6b]/50"
               />
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#a0aec0] dark:text-[#3d5166]">Keep it clear and actionable.</span>
-                <span className="font-mono text-[11px] text-[#a0aec0] dark:text-[#3d5166]">
+                <span className="text-[11px] text-[#a0aec0] dark:text-[#94a3b8]">Keep it clear and actionable.</span>
+                <span className="font-mono text-[11px] text-[#a0aec0] dark:text-[#94a3b8]">
                   {message.length}/{messageLimit}
                 </span>
               </div>
@@ -371,7 +367,7 @@ export function HODAlerts() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <Label className={eyebrowWarm}>Target mode</Label>
-                  <span className="font-mono text-[11px] px-2 py-[3px] rounded-full bg-[#ede9e2] dark:bg-[#131c27] text-[#64748b] dark:text-[#6b8299] whitespace-nowrap">
+                  <span className="font-mono text-[11px] px-2 py-[3px] rounded-full bg-[#ede9e2] dark:bg-[#131c27] text-[#64748b] dark:text-[#b2c2d3] whitespace-nowrap">
                     {countLoading ? '…' : `${recipientCount ?? '—'} to receive`}
                   </span>
                 </div>
@@ -394,7 +390,7 @@ export function HODAlerts() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="h-7 px-2 text-[11px] text-[#64748b] dark:text-[#6b8299] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:bg-[#eaf6f4] dark:hover:bg-[rgba(45,212,191,0.08)] rounded-lg"
+                    className="h-7 px-2 text-[11px] text-[#64748b] dark:text-[#b2c2d3] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:bg-[#eaf6f4] dark:hover:bg-[rgba(45,212,191,0.08)] rounded-lg"
                     onClick={() => setSelectedSubjectIds([])}
                     disabled={selectedSubjectIds.length === 0}
                   >
@@ -404,7 +400,7 @@ export function HODAlerts() {
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166] pointer-events-none" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a0aec0] dark:text-[#94a3b8] pointer-events-none" />
                     <Input
                       placeholder="Search by name or code..."
                       value={subjectSearch}
@@ -415,7 +411,7 @@ export function HODAlerts() {
                   <Select value={semesterFilter} onValueChange={setSemesterFilter}>
                     <SelectTrigger className={`${inputWarm} w-full sm:w-[150px]`}>
                       <span className="flex items-center gap-1.5">
-                        <Filter className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166]" />
+                        <Filter className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#94a3b8]" />
                         <SelectValue placeholder="Semester" />
                       </span>
                     </SelectTrigger>
@@ -431,7 +427,7 @@ export function HODAlerts() {
                   <Select value={subjectSort} onValueChange={(v) => setSubjectSort(v as typeof subjectSort)}>
                     <SelectTrigger className={`${inputWarm} w-full sm:w-[150px]`}>
                       <span className="flex items-center gap-1.5">
-                        <ArrowUpDown className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166]" />
+                        <ArrowUpDown className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#94a3b8]" />
                         <SelectValue placeholder="Sort" />
                       </span>
                     </SelectTrigger>
@@ -444,7 +440,7 @@ export function HODAlerts() {
                 </div>
 
                 {subjectsLoading ? (
-                  <p className="text-[12px] text-[#a0aec0] dark:text-[#3d5166]">Loading subjects...</p>
+                  <p className="text-[12px] text-[#a0aec0] dark:text-[#94a3b8]">Loading subjects...</p>
                 ) : filteredSubjects.length > 0 ? (
                   <div className="grid sm:grid-cols-2 gap-2.5 max-h-[320px] overflow-y-auto pr-1">
                     {filteredSubjects.map((subject) => {
@@ -465,7 +461,7 @@ export function HODAlerts() {
                           />
                           <div className="min-w-0">
                             <p className="text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4] leading-snug">{subject.name}</p>
-                            <p className="font-mono text-[11px] text-[#a0aec0] dark:text-[#3d5166] mt-0.5">
+                            <p className="font-mono text-[11px] text-[#a0aec0] dark:text-[#94a3b8] mt-0.5">
                               {subject.code} · Sem {subject.semester}
                             </p>
                           </div>
@@ -474,16 +470,16 @@ export function HODAlerts() {
                     })}
                   </div>
                 ) : subjects.length > 0 ? (
-                  <p className="text-[12px] text-[#a0aec0] dark:text-[#3d5166]">No subjects match your search or filter.</p>
+                  <p className="text-[12px] text-[#a0aec0] dark:text-[#94a3b8]">No subjects match your search or filter.</p>
                 ) : (
-                  <p className="text-[12px] text-[#a0aec0] dark:text-[#3d5166]">No subjects assigned yet.</p>
+                  <p className="text-[12px] text-[#a0aec0] dark:text-[#94a3b8]">No subjects assigned yet.</p>
                 )}
               </div>
             )}
           </div>
 
           <div className="px-5 py-4 border-t border-[#e8e2da] dark:border-[#1c2d3d] bg-[#f7f4ef]/50 dark:bg-[#0a1019]/40 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[11px] text-[#a0aec0] dark:text-[#3d5166]">
+            <p className="text-[11px] text-[#a0aec0] dark:text-[#94a3b8]">
               Press <span className="font-mono">⌘/Ctrl + Enter</span> to send once ready.
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -491,7 +487,7 @@ export function HODAlerts() {
                 variant="outline"
                 size="sm"
                 onClick={handlePreview}
-                className="rounded-[9px] h-9 border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[13px] font-medium text-[#64748b] dark:text-[#6b8299] hover:text-[#18202e] dark:hover:text-[#e2eaf4] hover:bg-[#ede9e2] dark:hover:bg-[#131c27]"
+                className="rounded-[9px] h-9 border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[13px] font-medium text-[#64748b] dark:text-[#b2c2d3] hover:text-[#18202e] dark:hover:text-[#e2eaf4] hover:bg-[#ede9e2] dark:hover:bg-[#131c27]"
               >
                 Preview
               </Button>
@@ -515,82 +511,66 @@ export function HODAlerts() {
           </div>
         </div>
 
-        {/* ── Recent alerts column ── */}
-        <div className="bg-white dark:bg-[#101820] border border-[#e8e2da] dark:border-[#1c2d3d] rounded-[14px] overflow-hidden h-full flex flex-col">
-          <div className="px-5 pt-5 pb-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex items-start justify-between gap-3">
+        {/* ── Recent alerts column (flat) ── */}
+        <div className="h-full flex flex-col">
+          <div className="pb-3 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex items-baseline justify-between gap-3">
             <div className="min-w-0">
-              <p className={eyebrowWarm}>History</p>
-              <h3 className="text-[13px] font-semibold text-[#18202e] dark:text-[#e2eaf4] mt-1">Recent alerts</h3>
-              <p className="text-[11px] text-[#a0aec0] dark:text-[#3d5166] mt-1">Latest alerts you sent.</p>
+              <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">Recent alerts</h3>
+              <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">Latest alerts you sent.</p>
             </div>
-            <Badge
-              variant="outline"
-              className="shrink-0 font-mono text-[11px] rounded-full px-2.5 py-1 border-[#e8e2da] dark:border-[#1c2d3d] bg-[#ede9e2] dark:bg-[#131c27] text-[#64748b] dark:text-[#6b8299]"
-            >
+            <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[#64748b] dark:text-[#94a3b8]">
               {hodTeacherNotifications.length}
-            </Badge>
+            </span>
           </div>
 
-          <div className="p-4 flex-1">
+          <div className="pt-2 flex-1">
             {notificationsLoading ? (
-              <div className="space-y-2.5">
+              <div className="space-y-4 py-4">
                 {Array.from({ length: 3 }).map((_, index) => (
-                  <div key={`alert-skeleton-${index}`} className="flex items-start gap-3 rounded-[12px] border border-[#e8e2da] dark:border-[#1c2d3d] p-4 animate-pulse">
-                    <div className="h-8 w-8 rounded-[8px] bg-[#ede9e2] dark:bg-[#131c27]" />
-                    <div className="flex-1 space-y-2">
-                      <div className="h-3 w-40 rounded bg-[#ede9e2] dark:bg-[#131c27]" />
-                      <div className="h-3 w-full rounded bg-[#f0ece6] dark:bg-[#172130]" />
-                      <div className="h-3 w-24 rounded bg-[#f0ece6] dark:bg-[#172130]" />
-                    </div>
+                  <div key={`alert-skeleton-${index}`} className="space-y-2 animate-pulse">
+                    <div className="h-3 w-40 rounded bg-[#ede9e2] dark:bg-[#131c27]" />
+                    <div className="h-3 w-full rounded bg-[#f0ece6] dark:bg-[#172130]" />
                   </div>
                 ))}
               </div>
             ) : hodTeacherNotifications.length > 0 ? (
-              <div className="divide-y divide-[#f0ece6] dark:divide-[#172130] border border-[#e8e2da] dark:border-[#1c2d3d] rounded-[12px] overflow-hidden">
+              <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
                 {hodTeacherNotifications.map((notification) => {
                   const t = notification.type || 'info';
                   return (
-                    <div key={notification.id} className="flex items-start gap-3 p-4 hover:bg-[#ede9e2]/40 dark:hover:bg-[#131c27]/50 transition-colors">
-                      <div className={`w-8 h-8 rounded-[8px] border flex items-center justify-center flex-shrink-0 ${alertTileStyles[t] ?? alertTileStyles.info}`}>
-                        <Bell className="w-3.5 h-3.5" />
-                      </div>
-                      <div className="flex-1 min-w-0 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4] truncate">{notification.title}</span>
-                          <Badge
-                            variant="outline"
-                            className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.06em] rounded-full px-2 py-[2px] border ${alertPillStyles[t] ?? alertPillStyles.info}`}
-                          >
+                    <div key={notification.id} className="py-3.5 transition-colors">
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[13px] font-medium text-[#18202e] dark:text-[#f1f5f9] truncate">{notification.title}</span>
+                          <span className="shrink-0 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#0d7a6b] dark:text-[#2dd4bf]">
                             {t}
-                          </Badge>
+                          </span>
                         </div>
-                        <p className="text-[12px] leading-relaxed text-[#64748b] dark:text-[#6b8299]">
+                        <p className="text-[12px] leading-relaxed text-[#64748b] dark:text-[#b2c2d3]">
                           {notification.message.length > 120 ? `${notification.message.slice(0, 120)}...` : notification.message}
                         </p>
                         <div className="flex items-center justify-between gap-2 pt-0.5">
-                          <span className="text-[11px] text-[#a0aec0] dark:text-[#3d5166]">
+                          <span className="text-[11px] text-[#64748b] dark:text-[#94a3b8]">
                             {notification.created_at
                               ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })
                               : 'Just now'}
                           </span>
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 px-2 text-[11px] font-medium text-[#64748b] dark:text-[#6b8299] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:bg-[#eaf6f4] dark:hover:bg-[rgba(45,212,191,0.08)] rounded-md"
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              className="text-[11.5px] font-medium text-[#64748b] dark:text-[#b2c2d3] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:underline underline-offset-4"
                               onClick={() => handleDuplicate(notification)}
                             >
                               Duplicate
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-6 px-2 text-[11px] font-medium text-[#64748b] dark:text-[#6b8299] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:bg-[#eaf6f4] dark:hover:bg-[rgba(45,212,191,0.08)] rounded-md"
+                            </button>
+                            <button
+                              type="button"
+                              className="text-[11.5px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4 disabled:opacity-50"
                               onClick={() => handleResend(notification)}
                               disabled={createNotification.isPending}
                             >
                               Resend
-                            </Button>
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -601,17 +581,17 @@ export function HODAlerts() {
             ) : (
               <div className="flex-1 rounded-[12px] border border-dashed border-[#e8e2da] dark:border-[#1c2d3d] bg-[#f7f4ef]/60 dark:bg-[#0a1019]/40 p-6 text-center flex flex-col items-center justify-center gap-3">
                 <div className="h-12 w-12 rounded-full border border-dashed border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-[#a0aec0] dark:text-[#3d5166]" />
+                  <Bell className="w-5 h-5 text-[#a0aec0] dark:text-[#94a3b8]" />
                 </div>
                 <div>
                   <p className="font-medium text-[13px] text-[#18202e] dark:text-[#e2eaf4]">No alerts sent yet</p>
-                  <p className="text-[11px] text-[#a0aec0] dark:text-[#3d5166] mt-1">Compose an alert to notify teachers quickly.</p>
+                  <p className="text-[11px] text-[#a0aec0] dark:text-[#94a3b8] mt-1">Compose an alert to notify teachers quickly.</p>
                 </div>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => titleRef.current?.focus()}
-                  className="rounded-[9px] border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[12px] font-medium text-[#64748b] dark:text-[#6b8299] hover:text-[#18202e] dark:hover:text-[#e2eaf4]"
+                  className="rounded-[9px] border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[12px] font-medium text-[#64748b] dark:text-[#b2c2d3] hover:text-[#18202e] dark:hover:text-[#e2eaf4]"
                 >
                   Send your first alert
                 </Button>

@@ -137,74 +137,55 @@ export default function HODExamSessions() {
         <div className="space-y-8">
 
         {/* Active Sessions */}
-        <section className="space-y-4">
-          <div className="flex items-start justify-between gap-3">
+        <section className="space-y-3">
+          <div className="flex items-baseline justify-between gap-3 border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2.5">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#3d5166]">
-                Now collecting
-              </p>
-              <h2 className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-[#18202e] dark:text-[#e2eaf4]">
-                <Calendar className="h-3.5 w-3.5 text-[#0d7a6b] dark:text-[#2dd4bf]" />
+              <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
                 Active sessions
               </h2>
-              <p className="mt-0.5 text-[12px] text-[#a0aec0] dark:text-[#3d5166]">
+              <p className="mt-0.5 text-[12.5px] text-[#64748b] dark:text-[#94a3b8]">
                 Teachers can submit papers for these exams.
               </p>
             </div>
-            <span className="mt-1 shrink-0 rounded-full border border-[#e8e2da] bg-white px-2 py-0.5 font-mono text-[11px] text-[#64748b] dark:border-[#1c2d3d] dark:bg-[#101820] dark:text-[#6b8299]">
-              {activeSessions.length}
+            <span className="text-[12.5px] font-semibold tabular-nums text-[#64748b] dark:text-[#94a3b8]">
+              {activeSessions.length} total
             </span>
           </div>
 
           {isLoading ? (
-            <div className="flex items-center justify-center gap-2 rounded-[14px] border border-[#e8e2da] bg-white py-12 dark:border-[#1c2d3d] dark:bg-[#101820]">
-              <Loader2 className="h-5 w-5 animate-spin text-[#0d7a6b] dark:text-[#2dd4bf]" />
-              <span className="text-[13px] text-[#64748b] dark:text-[#6b8299]">Loading sessions…</span>
+            <div className="flex items-center justify-center gap-2 py-12 text-[#64748b] dark:text-[#94a3b8]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#0d7a6b] dark:text-[#2dd4bf]" />
+              <span className="text-[13px]">Loading sessions…</span>
             </div>
           ) : activeSessions.length === 0 ? (
-            <div className="rounded-[14px] border border-dashed border-[#e8e2da] bg-white p-8 text-center dark:border-[#1c2d3d] dark:bg-[#101820]">
-              <div className="mx-auto flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#0d7a6b]/15 bg-[#eaf6f4] text-[#0d7a6b] dark:border-[rgba(45,212,191,0.2)] dark:bg-[rgba(45,212,191,0.08)] dark:text-[#2dd4bf]">
-                <Calendar className="h-4 w-4" />
-              </div>
-              <p className="mt-3 text-[13px] font-semibold text-[#18202e] dark:text-[#e2eaf4]">No active sessions</p>
-              <p className="mt-1 text-[12px] text-[#a0aec0] dark:text-[#3d5166]">
+            <div className="py-12 text-center border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+              <p className="text-[13.5px] font-medium text-[#18202e] dark:text-[#e2eaf4]">No active sessions</p>
+              <p className="mt-1 text-[12.5px] text-[#64748b] dark:text-[#94a3b8]">
                 Create a new session to notify teachers about upcoming exams.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {activeSessions.map((session) => (
-                <SessionCard key={session.id} session={session} onDelete={deleteSession} />
-              ))}
-            </div>
+            <SessionTable sessions={activeSessions} onDelete={deleteSession} />
           )}
         </section>
 
         {/* Past Sessions */}
-        {(pastSessions.length > 0 || (!isLoading && activeSessions.length > 0)) && pastSessions.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-start justify-between gap-3">
+        {pastSessions.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-baseline justify-between gap-3 border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2.5">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#3d5166]">
-                  Archive
-                </p>
-                <h2 className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-[#18202e] dark:text-[#e2eaf4]">
-                  <Clock className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166]" />
-                  Past
+                <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                  Past sessions
                 </h2>
-                <p className="mt-0.5 text-[12px] text-[#a0aec0] dark:text-[#3d5166]">
+                <p className="mt-0.5 text-[12.5px] text-[#64748b] dark:text-[#94a3b8]">
                   Prior sessions kept for reference.
                 </p>
               </div>
-              <span className="mt-1 shrink-0 rounded-full border border-[#e8e2da] bg-white px-2 py-0.5 font-mono text-[11px] text-[#64748b] dark:border-[#1c2d3d] dark:bg-[#101820] dark:text-[#6b8299]">
-                {pastSessions.length}
+              <span className="text-[12.5px] font-semibold tabular-nums text-[#64748b] dark:text-[#94a3b8]">
+                {pastSessions.length} total
               </span>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {pastSessions.map((session) => (
-                <SessionCard key={session.id} session={session} onDelete={deleteSession} isPastSession />
-              ))}
-            </div>
+            <SessionTable sessions={pastSessions} onDelete={deleteSession} isPastSession />
           </section>
         )}
       </div>
@@ -328,148 +309,150 @@ export default function HODExamSessions() {
   );
 }
 
-function SessionCard({
-  session,
+function SessionTable({
+  sessions,
   onDelete,
   isPastSession = false,
 }: {
-  session: import('@/hooks/useHODExamSessions').DepartmentExamSession;
+  sessions: import('@/hooks/useHODExamSessions').DepartmentExamSession[];
   onDelete: (id: string) => Promise<boolean>;
   isPastSession?: boolean;
 }) {
-  const examLabel = session.examType.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
-  const deadlinePassed = isDatePast(session.submissionDeadline);
-  const daysLeft = differenceInDays(session.submissionDeadline, new Date());
-  const showUrgent = !isPastSession && (deadlinePassed || (daysLeft >= 0 && daysLeft <= 3));
-  const allSubmitted = session.totalTeachers > 0 && session.submittedCount >= session.totalTeachers;
-
   return (
-    <div
-      className={`rounded-[14px] border border-[#e8e2da] bg-white p-4 transition-colors dark:border-[#1c2d3d] dark:bg-[#101820] ${
-        isPastSession ? 'opacity-75' : 'hover:bg-[#ede9e2]/30 dark:hover:bg-[#131c27]/50'
-      }`}
-    >
-      {/* Header: icon tile + subject + status/delete */}
-      <div className="flex items-start gap-3">
-        <div
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border ${
-            isPastSession
-              ? 'border-amber-200/70 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300'
-              : 'border-[#0d7a6b]/15 bg-[#eaf6f4] text-[#0d7a6b] dark:border-[rgba(45,212,191,0.2)] dark:bg-[rgba(45,212,191,0.08)] dark:text-[#2dd4bf]'
-          }`}
-        >
-          {isPastSession ? <Clock className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[14px] font-medium leading-tight text-[#18202e] dark:text-[#e2eaf4]">
-            {session.subjectName}
-          </h3>
-          <p className="mt-0.5 font-mono text-[11px] text-[#a0aec0] dark:text-[#3d5166]">
-            {session.subjectCode} · Sem {session.semester}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          {isPastSession ? (
-            <span className="rounded-full border border-[#e8e2da] bg-[#ede9e2]/60 px-2 py-0.5 text-[11px] font-medium text-[#64748b] dark:border-[#1c2d3d] dark:bg-[#131c27] dark:text-[#6b8299]">
-              Past
-            </span>
-          ) : (
-            <span className="rounded-full border border-emerald-200/70 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
-              Active
-            </span>
-          )}
-          {!isPastSession && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={`Delete ${session.subjectName}`}
-                  className="flex h-7 w-7 items-center justify-center rounded-lg text-[#a0aec0] transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-[#3d5166] dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </AlertDialogTrigger>
-              <AlertDialogContent className="rounded-[14px] border-[#e8e2da] bg-white dark:border-[#1c2d3d] dark:bg-[#101820]">
-                <AlertDialogHeader>
-                  <AlertDialogTitle className="text-[14px] font-semibold text-[#18202e] dark:text-[#e2eaf4]">
-                    Delete this session?
-                  </AlertDialogTitle>
-                  <AlertDialogDescription className="text-[12px] text-[#64748b] dark:text-[#6b8299]">
-                    This will remove the exam session for {session.subjectName}. Teachers will no longer see it.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel className="rounded-[9px] border-[#e8e2da] bg-white text-[13px] text-[#64748b] hover:bg-[#ede9e2] dark:border-[#1c2d3d] dark:bg-[#101820] dark:text-[#6b8299] dark:hover:bg-[#131c27]">
-                    Cancel
-                  </AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => onDelete(session.id)}
-                    className="rounded-[9px] bg-rose-600 text-[13px] text-white hover:bg-rose-700"
+    <div className="overflow-x-auto">
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="border-b border-[#e8e2da] dark:border-[#1c2d3d] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+            <th className="py-2.5 pr-4">Course</th>
+            <th className="py-2.5 px-3">Type</th>
+            <th className="py-2.5 px-3">Exam Date</th>
+            <th className="py-2.5 px-3">Deadline</th>
+            <th className="py-2.5 px-3">Submissions</th>
+            <th className="py-2.5 pl-3 text-right">Status</th>
+            {!isPastSession && <th className="py-2.5 pl-2 w-10" aria-label="Actions" />}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
+          {sessions.map((session) => {
+            const examLabel = session.examType
+              .replace(/_/g, ' ')
+              .replace(/\b\w/g, (l) => l.toUpperCase());
+            const deadlinePassed = isDatePast(session.submissionDeadline);
+            const daysLeft = differenceInDays(session.submissionDeadline, new Date());
+            const showUrgent = !isPastSession && (deadlinePassed || (daysLeft >= 0 && daysLeft <= 3));
+            const allSubmitted =
+              session.totalTeachers > 0 && session.submittedCount >= session.totalTeachers;
+            const pct =
+              session.totalTeachers > 0
+                ? Math.min(100, (session.submittedCount / session.totalTeachers) * 100)
+                : 0;
+
+            return (
+              <tr
+                key={session.id}
+                className={`transition-colors hover:bg-[#ede9e2]/45 dark:hover:bg-[#131c27]/60 ${
+                  isPastSession ? 'opacity-75' : ''
+                }`}
+              >
+                <td className="py-3.5 pr-4">
+                  <p className="font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                    {session.subjectName}
+                  </p>
+                  <p className="text-[11.5px] font-mono text-[#64748b] dark:text-[#94a3b8]">
+                    {session.subjectCode} · Sem {session.semester}
+                  </p>
+                </td>
+                <td className="py-3.5 px-3 text-[#475569] dark:text-[#cbd5e1] whitespace-nowrap">
+                  {examLabel}
+                </td>
+                <td className="py-3.5 px-3 font-mono text-[12px] text-[#475569] dark:text-[#cbd5e1] whitespace-nowrap">
+                  {format(session.examDate, 'dd MMM yyyy')}
+                </td>
+                <td className="py-3.5 px-3 whitespace-nowrap">
+                  <span
+                    className={`font-mono text-[12px] ${
+                      deadlinePassed
+                        ? 'text-rose-600 dark:text-rose-400 font-medium'
+                        : showUrgent
+                          ? 'text-amber-700 dark:text-amber-300 font-medium'
+                          : 'text-[#475569] dark:text-[#cbd5e1]'
+                    }`}
                   >
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-        </div>
-      </div>
-
-      {/* Meta pills */}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="rounded-[6px] border border-[#0d7a6b]/15 bg-[#eaf6f4] px-1.5 py-0.5 font-mono text-[11px] text-[#0d7a6b] dark:border-[rgba(45,212,191,0.2)] dark:bg-[rgba(45,212,191,0.08)] dark:text-[#2dd4bf]">
-          {examLabel}
-        </span>
-        <span className="font-mono text-[11px] text-[#a0aec0] dark:text-[#3d5166]">
-          Sem {session.semester}
-        </span>
-        {showUrgent && (
-          <span className="rounded-full border border-amber-200/70 bg-amber-50 px-1.5 py-px font-mono text-[11px] font-medium text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-            {deadlinePassed ? 'Overdue' : `${daysLeft}d left`}
-          </span>
-        )}
-      </div>
-
-      {/* Dates */}
-      <div className="mt-2.5 space-y-1.5 border-t border-[#e8e2da]/70 pt-2.5 text-[12px] dark:border-[#1c2d3d]/70">
-        <div className="flex items-center gap-1.5 text-[#64748b] dark:text-[#6b8299]">
-          <Calendar className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166]" />
-          <span>Exam: <span className="font-mono">{format(session.examDate, 'dd MMM yyyy')}</span></span>
-        </div>
-        <div className="flex items-center gap-1.5 text-[#64748b] dark:text-[#6b8299]">
-          <Clock className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166]" />
-          <span>
-            Deadline: <span className={`font-mono ${deadlinePassed ? 'text-rose-600 dark:text-rose-400' : daysLeft <= 3 ? 'text-amber-700 dark:text-amber-300' : ''}`}>{format(session.submissionDeadline, 'dd MMM yyyy')}</span>
-          </span>
-        </div>
-      </div>
-
-      {/* Submission status */}
-      <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-[#64748b] dark:text-[#6b8299]">
-        <Users className="h-3.5 w-3.5 text-[#a0aec0] dark:text-[#3d5166]" />
-        <span>
-          <span className="font-mono">{session.submittedCount}/{session.totalTeachers}</span> submitted
-        </span>
-        {allSubmitted ? (
-          <CheckCircle className="ml-auto h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-        ) : session.totalTeachers > 0 ? (
-          <AlertCircle className="ml-auto h-4 w-4 text-amber-500" />
-        ) : null}
-      </div>
-
-      {/* Progress bar */}
-      {session.totalTeachers > 0 && (
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#ede9e2] dark:bg-[#131c27]">
-          <div
-            className={`h-full rounded-full transition-all ${allSubmitted ? 'bg-emerald-500' : ''}`}
-            style={
-              allSubmitted
-                ? { width: `${Math.min(100, (session.submittedCount / session.totalTeachers) * 100)}%` }
-                : { width: `${Math.min(100, (session.submittedCount / session.totalTeachers) * 100)}%`, background: PRIMARY_GRADIENT }
-            }
-          />
-        </div>
-      )}
+                    {format(session.submissionDeadline, 'dd MMM yyyy')}
+                  </span>
+                  {showUrgent && (
+                    <span className="ml-2 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                      {deadlinePassed ? 'Overdue' : `${daysLeft}d left`}
+                    </span>
+                  )}
+                </td>
+                <td className="py-3.5 px-3 whitespace-nowrap">
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[12px] tabular-nums text-[#18202e] dark:text-[#e2eaf4]">
+                      {session.submittedCount}/{session.totalTeachers}
+                    </span>
+                    {session.totalTeachers > 0 && (
+                      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#e8e2da] dark:bg-[#1c2d3d]">
+                        <div
+                          className={`h-full rounded-full ${allSubmitted ? 'bg-emerald-500' : 'bg-[#0d7a6b] dark:bg-[#2dd4bf]'}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </td>
+                <td className="py-3.5 pl-3 text-right whitespace-nowrap">
+                  <span
+                    className={`text-[12px] font-semibold ${
+                      isPastSession
+                        ? 'text-[#64748b] dark:text-[#94a3b8]'
+                        : 'text-[#065f46] dark:text-[#34d399]'
+                    }`}
+                  >
+                    {isPastSession ? 'Past' : 'Active'}
+                  </span>
+                </td>
+                {!isPastSession && (
+                  <td className="py-3.5 pl-2 text-right">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${session.subjectName}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#94a3b8] transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="rounded-xl border-[#e8e2da] bg-white dark:border-[#1c2d3d] dark:bg-[#101820]">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                            Delete this session?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8]">
+                            This will remove the exam session for {session.subjectName}. Teachers will no longer see it.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="rounded-lg border-[#e8e2da] bg-white text-[13px] text-[#475569] hover:bg-[#ede9e2] dark:border-[#1c2d3d] dark:bg-[#101820] dark:text-[#cbd5e1] dark:hover:bg-[#131c27]">
+                            Cancel
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => onDelete(session.id)}
+                            className="rounded-lg bg-rose-600 text-[13px] text-white hover:bg-rose-700"
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

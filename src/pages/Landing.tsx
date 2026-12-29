@@ -287,7 +287,7 @@ export default function Landing() {
                           placeholder="Enter your full name"
                           value={fullName}
                           onChange={(event) => setFullName(event.target.value)}
-                          className="h-9.5 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
+                          className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
                           required
                         />
                       </div>
@@ -305,7 +305,7 @@ export default function Landing() {
                         placeholder="Enter your email address"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
-                        className="h-9.5 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
+                        className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
                         required
                       />
                     </div>
@@ -322,7 +322,7 @@ export default function Landing() {
                         placeholder={isSignUp ? 'Create a password' : 'Enter your password'}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
-                        className="h-9.5 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-10 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
+                        className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-10 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
                         required
                         minLength={6}
                       />
@@ -356,7 +356,7 @@ export default function Landing() {
                       <select
                         value={selectedRole}
                         onChange={(event) => setSelectedRole(event.target.value as AppRole | '')}
-                        className="h-9.5 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs sm:text-sm text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
+                        className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs sm:text-sm text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
                       >
                         <option value="" disabled className="text-slate-900">
                           Select role
@@ -378,7 +378,7 @@ export default function Landing() {
                       <select
                         value={selectedDepartment}
                         onChange={(event) => setSelectedDepartment(event.target.value)}
-                        className="h-9.5 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs sm:text-sm text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
+                        className="h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs sm:text-sm text-slate-900 shadow-sm focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 transition"
                         required
                       >
                         <option value="" className="text-slate-900">

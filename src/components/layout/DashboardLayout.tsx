@@ -90,38 +90,38 @@ const getShortcutList = (role?: string) => [
     category: 'General',
     items: [
       { keys: [modKey, 'K'], label: 'Open Search & Command Palette' },
-      { keys: ['?'], label: 'View Keyboard Shortcuts Cheatsheet' },
-      { keys: ['N'], label: 'Toggle Notification Panel' },
       { keys: [modKey, 'B'], label: 'Toggle Sidebar Collapse' },
-      { keys: ['Esc'], label: 'Close Dialogs or Cancel Key Chord' },
+      { keys: ['Shift', '/'], label: 'View Keyboard Shortcuts Cheatsheet' },
+      { keys: ['Shift', 'N'], label: 'Toggle Notification Panel' },
+      { keys: ['Esc'], label: 'Close Open Dialogs' },
     ],
   },
   {
-    category: 'Navigation (Press G, then...)',
+    category: 'Navigation (Shift + Key)',
     items: [
-      { keys: ['G', 'D'], label: 'Go to Dashboard', path: '/dashboard' },
-      { keys: ['G', 'P'], label: 'Go to Profile', path: '/profile' },
-      { keys: ['G', 'S'], label: 'Go to Settings', path: '/settings' },
+      { keys: ['Shift', 'D'], label: 'Go to Dashboard', path: '/dashboard' },
+      { keys: ['Shift', 'P'], label: 'Go to Profile', path: '/profile' },
+      { keys: ['Shift', 'S'], label: 'Go to Settings', path: '/settings' },
       ...(role === 'hod'
         ? [
-            { keys: ['G', 'E'], label: 'Go to Examiner Panels', path: '/hod/panels' },
-            { keys: ['G', 'C'], label: 'Go to Subject Catalog', path: '/hod/subjects' },
-            { keys: ['G', 'R'], label: 'Go to Review Papers', path: '/review' },
-            { keys: ['G', 'M'], label: 'Go to Department', path: '/department' },
+            { keys: ['Shift', 'E'], label: 'Go to Examiner Panels', path: '/hod/panels' },
+            { keys: ['Shift', 'C'], label: 'Go to Subject Catalog', path: '/hod/subjects' },
+            { keys: ['Shift', 'R'], label: 'Go to Review Papers', path: '/review' },
+            { keys: ['Shift', 'M'], label: 'Go to Department', path: '/department' },
           ]
         : []),
       ...(role === 'teacher'
         ? [
-            { keys: ['G', 'U'], label: 'Go to Upload Paper', path: '/upload' },
-            { keys: ['G', 'M'], label: 'Go to My Submissions', path: '/submissions' },
-            { keys: ['G', 'A'], label: 'Go to Exam Calendar', path: '/teacher/calendar' },
+            { keys: ['Shift', 'U'], label: 'Go to Upload Paper', path: '/upload' },
+            { keys: ['Shift', 'M'], label: 'Go to My Submissions', path: '/submissions' },
+            { keys: ['Shift', 'A'], label: 'Go to Exam Calendar', path: '/teacher/calendar' },
           ]
         : []),
       ...(role === 'exam_cell'
         ? [
-            { keys: ['G', 'E'], label: 'Go to Examiner Panels', path: '/exam-cell/panels' },
-            { keys: ['G', 'T'], label: 'Go to Datesheets', path: '/exam-cell/datesheets' },
-            { keys: ['G', 'I'], label: 'Go to Papers Inbox', path: '/inbox' },
+            { keys: ['Shift', 'E'], label: 'Go to Examiner Panels', path: '/exam-cell/panels' },
+            { keys: ['Shift', 'T'], label: 'Go to Datesheets', path: '/exam-cell/datesheets' },
+            { keys: ['Shift', 'I'], label: 'Go to Papers Inbox', path: '/inbox' },
           ]
         : []),
     ],
@@ -145,9 +145,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [showRead, setShowRead] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [chordActive, setChordActive] = useState(false);
-  const lastKey = useRef<{ key: string; time: number } | null>(null);
-  const chordTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch notifications for display
   const { data: notifications, isLoading: notificationsLoading } = useNotifications({
@@ -185,7 +182,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     localStorage.setItem('sidebar-collapsed', String(isCollapsed));
   }, [isCollapsed]);
 
-  // Keyboard shortcut listener
+  // Keyboard shortcut listener (Ctrl/Cmd + key, or Shift + key)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -199,103 +196,81 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       const key = event.key ? event.key.toLowerCase() : '';
       const code = event.code || '';
 
-      // Global Command Palette (Cmd+K / Ctrl+K) - works everywhere!
-      if ((event.metaKey || event.ctrlKey) && (key === 'k' || code === 'KeyK')) {
+      // Global Command Palette (Cmd+K / Ctrl+K) - works everywhere
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && (key === 'k' || code === 'KeyK')) {
         event.preventDefault();
         setCommandPaletteOpen((prev) => !prev);
         return;
       }
 
       // Sidebar Toggle (Cmd+B / Ctrl+B)
-      if ((event.metaKey || event.ctrlKey) && (key === 'b' || code === 'KeyB')) {
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && (key === 'b' || code === 'KeyB')) {
         event.preventDefault();
         setIsCollapsed((prev) => !prev);
         return;
       }
 
-      // Escape key cancels chord or dismisses open overlays
-      if (key === 'escape' || code === 'Escape') {
-        if (chordActive) {
-          lastKey.current = null;
-          setChordActive(false);
-          if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
-          return;
-        }
-      }
-
-      // If user is actively typing in an editable field, DO NOT trigger single-key navigation chords
+      // Do not trigger Shift-based navigation shortcuts while typing in editable fields
       if (isEditable) {
         return;
       }
 
-      // Help / Shortcuts: '?' or Shift + '/'
-      if (event.key === '?' || (event.shiftKey && (key === '/' || code === 'Slash'))) {
+      // Require Shift without Ctrl/Meta/Alt for quick actions & navigation
+      if (!event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      // Help / Shortcuts: Shift + '/' ('?')
+      if (event.key === '?' || key === '/' || code === 'Slash') {
         event.preventDefault();
         setShortcutsOpen((prev) => !prev);
         return;
       }
 
-      // 'N' for notifications (single key, not holding meta/ctrl/alt)
-      if (!event.metaKey && !event.ctrlKey && !event.altKey && (key === 'n' || code === 'KeyN') && !chordActive) {
+      // Notifications panel: Shift + N
+      if (key === 'n' || code === 'KeyN') {
         event.preventDefault();
         setNotificationsOpen((prev) => !prev);
         return;
       }
 
-      const now = Date.now();
+      // Core navigation routes (Shift + Key)
+      if (key === 'd' || code === 'KeyD') { event.preventDefault(); navigate('/dashboard'); return; }
+      if (key === 'p' || code === 'KeyP') { event.preventDefault(); navigate('/profile'); return; }
+      if (key === 's' || code === 'KeyS') { event.preventDefault(); navigate('/settings'); return; }
 
-      // First key: 'G' chord start
-      if (!event.metaKey && !event.ctrlKey && !event.altKey && (key === 'g' || code === 'KeyG') && !chordActive) {
+      // Role-tailored navigation routes (Shift + Key)
+      if (key === 'r' || code === 'KeyR') { event.preventDefault(); navigate('/review'); return; }
+      if (key === 'e' || code === 'KeyE') {
         event.preventDefault();
-        lastKey.current = { key: 'g', time: now };
-        setChordActive(true);
-
-        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
-        chordTimerRef.current = setTimeout(() => {
-          lastKey.current = null;
-          setChordActive(false);
-        }, 2800);
+        navigate(profile?.role === 'exam_cell' ? '/exam-cell/panels' : '/hod/panels');
         return;
       }
-
-      // Second key: following 'G' within 2800ms
-      if (lastKey.current && lastKey.current.key === 'g' && now - lastKey.current.time < 2800) {
+      if (key === 'c' || code === 'KeyC') {
         event.preventDefault();
-        lastKey.current = null;
-        setChordActive(false);
-        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
-
-        // Core routes
-        if (key === 'd' || code === 'KeyD') { navigate('/dashboard'); return; }
-        if (key === 'p' || code === 'KeyP') { navigate('/profile'); return; }
-        if (key === 's' || code === 'KeyS') { navigate('/settings'); return; }
-
-        // Role-tailored routes
-        if (key === 'r' || code === 'KeyR') { navigate('/review'); return; }
-        if (key === 'e' || code === 'KeyE') {
-          navigate(profile?.role === 'exam_cell' ? '/exam-cell/panels' : '/hod/panels');
-          return;
-        }
-        if (key === 'c' || code === 'KeyC') {
-          navigate(profile?.role === 'hod' ? '/hod/subjects' : '/calendar');
-          return;
-        }
-        if (key === 'u' || code === 'KeyU') { navigate('/upload'); return; }
-        if (key === 'm' || code === 'KeyM') {
-          navigate(profile?.role === 'hod' ? '/department' : '/submissions');
-          return;
-        }
-        if (key === 't' || code === 'KeyT') { navigate('/exam-cell/datesheets'); return; }
-        if (key === 'i' || code === 'KeyI') { navigate('/inbox'); return; }
+        navigate(profile?.role === 'hod' ? '/hod/subjects' : '/calendar');
+        return;
       }
+      if (key === 'u' || code === 'KeyU') { event.preventDefault(); navigate('/upload'); return; }
+      if (key === 'a' || code === 'KeyA') {
+        event.preventDefault();
+        navigate(profile?.role === 'teacher' ? '/teacher/calendar' : '/calendar');
+        return;
+      }
+      if (key === 'm' || code === 'KeyM') {
+        event.preventDefault();
+        navigate(profile?.role === 'hod' ? '/department' : '/submissions');
+        return;
+      }
+      if (key === 't' || code === 'KeyT') { event.preventDefault(); navigate('/exam-cell/datesheets'); return; }
+      if (key === 'i' || code === 'KeyI') { event.preventDefault(); navigate('/inbox'); return; }
     };
 
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+      window.removeEventListener('keydown', onKeyDown, true);
     };
-  }, [navigate, profile?.role, chordActive]);
+  }, [navigate, profile?.role]);
 
   // Support programmatic events
   useEffect(() => {
@@ -610,65 +585,6 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
       </main>
 
-      {/* Floating Chord HUD Indicator */}
-      {chordActive && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0f172a] text-white px-4 py-2.5 rounded-full text-[12px] font-sans shadow-2xl flex items-center gap-2.5 border border-slate-700/80 animate-in fade-in slide-in-from-bottom-2 duration-150"
-        >
-          <div className="flex items-center gap-1.5 font-medium">
-            <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[11px] font-bold border border-slate-700">
-              G
-            </kbd>
-            <span className="text-slate-300">then press:</span>
-          </div>
-          <div className="flex items-center gap-2 text-slate-300 font-mono text-[11px]">
-            <span><strong className="text-white">D</strong> Dashboard</span>
-            <span>•</span>
-            <span><strong className="text-white">P</strong> Profile</span>
-            <span>•</span>
-            <span><strong className="text-white">S</strong> Settings</span>
-            {profile?.role === 'hod' && (
-              <>
-                <span>•</span>
-                <span><strong className="text-white">E</strong> Panels</span>
-                <span>•</span>
-                <span><strong className="text-white">C</strong> Catalog</span>
-                <span>•</span>
-                <span><strong className="text-white">R</strong> Review</span>
-              </>
-            )}
-            {profile?.role === 'teacher' && (
-              <>
-                <span>•</span>
-                <span><strong className="text-white">U</strong> Upload</span>
-                <span>•</span>
-                <span><strong className="text-white">M</strong> Submissions</span>
-              </>
-            )}
-            {profile?.role === 'exam_cell' && (
-              <>
-                <span>•</span>
-                <span><strong className="text-white">E</strong> Panels</span>
-                <span>•</span>
-                <span><strong className="text-white">T</strong> Datesheets</span>
-              </>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              lastKey.current = null;
-              setChordActive(false);
-            }}
-            className="text-slate-400 hover:text-white text-[11px] ml-1 pl-2 border-l border-slate-700 cursor-pointer"
-          >
-            Esc to cancel
-          </button>
-        </div>
-      )}
-
       {/* Keyboard Shortcuts Dialog - Mounted at Root */}
       <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
         <DialogContent className="sm:max-w-lg p-0 gap-0 rounded-[12px] overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] shadow-2xl font-sans">
@@ -698,12 +614,12 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                       <span className="text-slate-700 dark:text-slate-300 font-medium">{shortcut.label}</span>
                       <div className="flex items-center gap-1 shrink-0">
                         {shortcut.keys.map((k, idx) => (
-                          <kbd
-                            key={idx}
-                            className="inline-flex min-w-[20px] h-5 items-center justify-center rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200 shadow-2xs"
-                          >
-                            {k}
-                          </kbd>
+                          <span key={idx} className="inline-flex items-center gap-1">
+                            {idx > 0 && <span className="text-[10px] text-slate-400 dark:text-slate-500">+</span>}
+                            <kbd className="inline-flex min-w-[20px] h-5 items-center justify-center rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 font-mono text-[11px] font-semibold text-slate-800 dark:text-slate-200 shadow-2xs">
+                              {k}
+                            </kbd>
+                          </span>
                         ))}
                       </div>
                     </div>
@@ -735,7 +651,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               <LayoutDashboard className="mr-2 h-4 w-4 text-[#0d7a6b] dark:text-[#2dd4bf]" />
               <span>Dashboard Overview</span>
-              <CommandShortcut>G D</CommandShortcut>
+              <CommandShortcut>Shift+D</CommandShortcut>
             </CommandItem>
 
             <CommandItem
@@ -746,7 +662,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               <User className="mr-2 h-4 w-4" />
               <span>User Profile</span>
-              <CommandShortcut>G P</CommandShortcut>
+              <CommandShortcut>Shift+P</CommandShortcut>
             </CommandItem>
 
             <CommandItem
@@ -757,7 +673,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               <SettingsIcon className="mr-2 h-4 w-4" />
               <span>Account &amp; Privacy Settings</span>
-              <CommandShortcut>G S</CommandShortcut>
+              <CommandShortcut>Shift+S</CommandShortcut>
             </CommandItem>
 
             {profile?.role === 'hod' && (
@@ -770,7 +686,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <UserCheck className="mr-2 h-4 w-4 text-[#0d7a6b] dark:text-[#2dd4bf]" />
                   <span>Examiner Panels</span>
-                  <CommandShortcut>G E</CommandShortcut>
+                  <CommandShortcut>Shift+E</CommandShortcut>
                 </CommandItem>
                 <CommandItem
                   onSelect={() => {
@@ -780,7 +696,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <BookOpen className="mr-2 h-4 w-4 text-[#0d7a6b] dark:text-[#2dd4bf]" />
                   <span>Subject Catalog Management</span>
-                  <CommandShortcut>G C</CommandShortcut>
+                  <CommandShortcut>Shift+C</CommandShortcut>
                 </CommandItem>
                 <CommandItem
                   onSelect={() => {
@@ -790,7 +706,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <FileCheck className="mr-2 h-4 w-4" />
                   <span>Review Question Papers</span>
-                  <CommandShortcut>G R</CommandShortcut>
+                  <CommandShortcut>Shift+R</CommandShortcut>
                 </CommandItem>
               </>
             )}
@@ -805,7 +721,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <Upload className="mr-2 h-4 w-4" />
                   <span>Upload Question Paper</span>
-                  <CommandShortcut>G U</CommandShortcut>
+                  <CommandShortcut>Shift+U</CommandShortcut>
                 </CommandItem>
                 <CommandItem
                   onSelect={() => {
@@ -815,7 +731,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <FileText className="mr-2 h-4 w-4" />
                   <span>My Submissions</span>
-                  <CommandShortcut>G M</CommandShortcut>
+                  <CommandShortcut>Shift+M</CommandShortcut>
                 </CommandItem>
               </>
             )}
@@ -830,7 +746,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <UserCheck className="mr-2 h-4 w-4" />
                   <span>Examiner Panels Approval</span>
-                  <CommandShortcut>G E</CommandShortcut>
+                  <CommandShortcut>Shift+E</CommandShortcut>
                 </CommandItem>
                 <CommandItem
                   onSelect={() => {
@@ -840,7 +756,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <Calendar className="mr-2 h-4 w-4" />
                   <span>Datesheet Management</span>
-                  <CommandShortcut>G T</CommandShortcut>
+                  <CommandShortcut>Shift+T</CommandShortcut>
                 </CommandItem>
               </>
             )}
@@ -857,7 +773,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               <Bell className="mr-2 h-4 w-4" />
               <span>Notifications Panel</span>
-              <CommandShortcut>N</CommandShortcut>
+              <CommandShortcut>Shift+N</CommandShortcut>
             </CommandItem>
 
             <CommandItem

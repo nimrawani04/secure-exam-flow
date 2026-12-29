@@ -21,15 +21,15 @@ export function HodPageShell({ eyebrow, title, description, actions, children }:
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold text-[#a0aec0] dark:text-[#3d5166] tracking-[0.08em] uppercase mb-1.5 sm:mb-2">
+              <p className="text-[11px] font-semibold text-[#64748b] dark:text-[#94a3b8] tracking-[0.08em] uppercase mb-1.5 sm:mb-2">
                 {eyebrow}
               </p>
-              <h1 className="font-serif font-light text-[26px] sm:text-[38px] leading-[1.15] tracking-[-0.025em] break-words">
+              <h1 className="font-serif italic font-light text-[28px] sm:text-[44px] leading-[1.15] tracking-[-0.025em] break-words">
                 {title}
               </h1>
               <div className="flex items-center gap-2 sm:gap-3 mt-2.5 sm:mt-3">
                 <div className="h-px w-6 sm:w-8 bg-[#e8e2da] dark:bg-[#1c2d3d] shrink-0" />
-                <p className="text-[12.5px] sm:text-[13px] text-[#64748b] dark:text-[#6b8299]">{description}</p>
+                <p className="text-[12.5px] sm:text-[13px] text-[#64748b] dark:text-[#b2c2d3]">{description}</p>
               </div>
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}

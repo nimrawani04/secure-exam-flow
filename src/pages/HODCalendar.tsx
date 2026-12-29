@@ -6,22 +6,16 @@ import { useHODPapers } from '@/hooks/useHODPapers';
 import { useHODExamSessions } from '@/hooks/useHODExamSessions';
 import { format, isSameDay } from 'date-fns';
 import { cn } from '@/lib/utils';
-import {
-  Lock,
-  RefreshCw,
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  CalendarDays,
-  Loader2,
-  Inbox,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { EXAM_TYPE_LABELS } from '@/types';
 
-type PaperStatusKey = 'not_selected' | 'needs_resubmission' | 'approved' | 'locked' | 'resubmitted_pending' | 'pending_review';
+type PaperStatusKey =
+  | 'not_selected'
+  | 'needs_resubmission'
+  | 'approved'
+  | 'locked'
+  | 'resubmitted_pending'
+  | 'pending_review';
 
 interface CalendarEvent {
   id: string;
@@ -34,67 +28,47 @@ interface CalendarEvent {
   label: string;
 }
 
-const STATUS_CONFIG: Record<
-  PaperStatusKey,
-  { dotClass: string; pill: string; tile: string; icon: typeof Clock; label: string }
-> = {
+const STATUS_CONFIG: Record<PaperStatusKey, { dotClass: string; textClass: string; label: string }> = {
   pending_review: {
     dotClass: 'bg-amber-500',
-    pill: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300',
-    tile: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-    icon: Clock,
+    textClass: 'text-amber-700 dark:text-amber-300',
     label: 'Pending Review',
   },
   not_selected: {
-    dotClass: 'bg-[#a0aec0] dark:bg-[#3d5166]',
-    pill: 'border-[#e8e2da] bg-[#f7f4ef] text-[#64748b] dark:border-[#1c2d3d] dark:bg-[#131c27] dark:text-[#6b8299]',
-    tile: 'bg-[#f0ece5] text-[#64748b] dark:bg-[#1c2d3d] dark:text-[#6b8299]',
-    icon: AlertCircle,
-    label: 'Not Yet Selected',
+    dotClass: 'bg-slate-400',
+    textClass: 'text-[#64748b] dark:text-[#94a3b8]',
+    label: 'Not Selected',
   },
   needs_resubmission: {
     dotClass: 'bg-rose-500',
-    pill: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-300',
-    tile: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
-    icon: RefreshCw,
+    textClass: 'text-rose-700 dark:text-rose-300',
     label: 'Needs Resubmission',
   },
   approved: {
     dotClass: 'bg-emerald-500',
-    pill: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300',
-    tile: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-    icon: CheckCircle2,
+    textClass: 'text-emerald-700 dark:text-emerald-300',
     label: 'Approved',
   },
   locked: {
     dotClass: 'bg-[#0d7a6b] dark:bg-[#2dd4bf]',
-    pill: 'border-teal-200 bg-[#eaf6f4] text-[#0d7a6b] dark:border-[#2dd4bf]/25 dark:bg-[#2dd4bf]/10 dark:text-[#2dd4bf]',
-    tile: 'bg-[#eaf6f4] text-[#0d7a6b] dark:bg-[#2dd4bf]/15 dark:text-[#2dd4bf]',
-    icon: Lock,
-    label: 'Locked (Finalized)',
+    textClass: 'text-[#0d7a6b] dark:text-[#2dd4bf]',
+    label: 'Locked',
   },
   resubmitted_pending: {
     dotClass: 'bg-violet-500',
-    pill: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/25 dark:bg-violet-500/10 dark:text-violet-300',
-    tile: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
-    icon: FileText,
-    label: 'Resubmitted – Awaiting Review',
+    textClass: 'text-violet-700 dark:text-violet-300',
+    label: 'Resubmitted',
   },
 };
-
 
 function mapPaperStatus(status: string, isSelected: boolean): PaperStatusKey {
   if (status === 'locked') return 'locked';
   if (status === 'approved' && isSelected) return 'locked';
   if (status === 'approved') return 'approved';
-  if (status === 'resubmission_requested') return 'needs_resubmission';
-  if (status === 'rejected') return 'needs_resubmission';
+  if (status === 'resubmission_requested' || status === 'rejected') return 'needs_resubmission';
   if (status === 'pending_review') return 'pending_review';
   return 'not_selected';
 }
-
-const PANEL = 'bg-white dark:bg-[#101820] border border-[#e8e2da] dark:border-[#1c2d3d] rounded-[14px]';
-const EYEBROW = 'text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#3d5166]';
 
 export default function HODCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
@@ -103,17 +77,21 @@ export default function HODCalendar() {
 
   const isLoading = papersLoading || sessionsLoading;
 
-  // Build calendar events from papers (using deadline as the calendar date)
   const events = useMemo<CalendarEvent[]>(() => {
-    // Group papers by subject+examType, pick the most relevant status
     const grouped: Record<string, CalendarEvent> = {};
+    const priority: PaperStatusKey[] = [
+      'locked',
+      'approved',
+      'resubmitted_pending',
+      'pending_review',
+      'needs_resubmission',
+      'not_selected',
+    ];
 
     for (const paper of papers) {
       const key = `${paper.subjectId}-${paper.examType}`;
       const status = mapPaperStatus(paper.status, paper.isSelected);
-
       const existing = grouped[key];
-      const priority: PaperStatusKey[] = ['locked', 'approved', 'resubmitted_pending', 'pending_review', 'needs_resubmission', 'not_selected'];
 
       if (!existing || priority.indexOf(status) < priority.indexOf(existing.status)) {
         grouped[key] = {
@@ -124,12 +102,11 @@ export default function HODCalendar() {
           subjectCode: paper.subjectCode,
           examType: paper.examType,
           status,
-          label: `${paper.subjectCode} – ${EXAM_TYPE_LABELS[paper.examType] || paper.examType}`,
+          label: `${paper.subjectCode} · ${EXAM_TYPE_LABELS[paper.examType] || paper.examType}`,
         };
       }
     }
 
-    // Also include sessions that may not have papers yet — use exam date
     for (const session of sessions) {
       const key = `${session.subjectId}-${session.examType}`;
       if (!grouped[key]) {
@@ -141,18 +118,16 @@ export default function HODCalendar() {
           subjectCode: session.subjectCode,
           examType: session.examType,
           status: 'not_selected',
-          label: `${session.subjectCode} – ${EXAM_TYPE_LABELS[session.examType] || session.examType}`,
+          label: `${session.subjectCode} · ${EXAM_TYPE_LABELS[session.examType] || session.examType}`,
         };
       } else {
-        // Update the date to exam date if session has one
         grouped[key].date = new Date(session.examDate);
       }
     }
 
-    return Object.values(grouped);
+    return Object.values(grouped).sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [papers, sessions]);
 
-  // Dates that have events
   const eventDates = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
     for (const ev of events) {
@@ -163,13 +138,11 @@ export default function HODCalendar() {
     return map;
   }, [events]);
 
-  // Events for the selected date
   const selectedEvents = useMemo(() => {
     if (!selectedDate) return [];
     return events.filter((ev) => isSameDay(ev.date, selectedDate));
   }, [events, selectedDate]);
 
-  // Status summary counts
   const statusCounts = useMemo(() => {
     const counts: Record<PaperStatusKey, number> = {
       not_selected: 0,
@@ -179,9 +152,7 @@ export default function HODCalendar() {
       resubmitted_pending: 0,
       pending_review: 0,
     };
-    for (const ev of events) {
-      counts[ev.status]++;
-    }
+    for (const ev of events) counts[ev.status]++;
     return counts;
   }, [events]);
 
@@ -189,247 +160,227 @@ export default function HODCalendar() {
     <DashboardLayout>
       <HodPageShell
         eyebrow="HOD · Calendar"
-        title={<>Paper <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Calendar</em></>}
-        description="Deadlines and exam dates across your department."
+        title={
+          <>
+            Exam <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Schedule</em>
+          </>
+        }
+        description="Submission deadlines and examination dates across your department."
+        actions={
+          <button
+            type="button"
+            onClick={() => setSelectedDate(new Date())}
+            className="inline-flex h-8 items-center justify-center rounded-lg border border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] px-3.5 text-[12.5px] font-medium text-[#18202e] dark:text-[#e2eaf4] transition-colors hover:bg-[#ede9e2] dark:hover:bg-[#131c27]"
+          >
+            Jump to today
+          </button>
+        }
       >
-      <div className="space-y-5">
+        <div className="space-y-8">
+          {/* Minimal hairline status bar */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#e8e2da] dark:border-[#1c2d3d] py-3 text-[12.5px]">
+            {(Object.entries(STATUS_CONFIG) as [PaperStatusKey, (typeof STATUS_CONFIG)[PaperStatusKey]][]).map(
+              ([key, cfg]) => (
+                <div key={key} className="inline-flex items-center gap-1.5">
+                  <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dotClass)} />
+                  <span className="text-[#475569] dark:text-[#b2c2d3]">{cfg.label}:</span>
+                  <span className="font-bold tabular-nums text-[#18202e] dark:text-[#f1f5f9]">
+                    {statusCounts[key]}
+                  </span>
+                </div>
+              )
+            )}
+          </div>
 
-        {/* Status legend */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className={EYEBROW}>Legend</span>
-          {(Object.entries(STATUS_CONFIG) as [PaperStatusKey, (typeof STATUS_CONFIG)[PaperStatusKey]][]).map(([key, cfg]) => (
-            <span
-              key={key}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#e8e2da] bg-white px-2.5 py-1 dark:border-[#1c2d3d] dark:bg-[#101820]"
-            >
-              <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dotClass)} />
-              <span className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#6b8299]">
-                {cfg.label}
-              </span>
-              <span className="font-mono text-[11px] tabular-nums text-[#a0aec0] dark:text-[#3d5166]">
-                {statusCounts[key]}
-              </span>
-            </span>
-          ))}
-        </div>
+          {/* Clean two-column calendar + agenda without heavy card chrome */}
+          <div className="grid items-start gap-8 lg:grid-cols-[336px_1fr]">
+            <section className="mx-auto lg:mx-0">
+              <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2 mb-3 flex items-baseline justify-between">
+                <h2 className="text-[14px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                  Month view
+                </h2>
+                <span className="text-[12px] tabular-nums text-[#64748b] dark:text-[#94a3b8]">
+                  {eventDates.size} active day{eventDates.size === 1 ? '' : 's'}
+                </span>
+              </div>
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                className="pointer-events-auto p-0"
+                modifiers={{
+                  hasEvent: (date) => eventDates.has(format(date, 'yyyy-MM-dd')),
+                }}
+                modifiersClassNames={{
+                  hasEvent: 'font-semibold',
+                }}
+                classNames={{
+                  caption_label: 'text-[14.5px] font-semibold text-[#18202e] dark:text-[#f1f5f9]',
+                  nav_button:
+                    'h-7 w-7 rounded-md border border-[#e8e2da] dark:border-[#1c2d3d] bg-transparent p-0 text-[#475569] dark:text-[#cbd5e1] opacity-100 hover:bg-[#ede9e2] dark:hover:bg-[#131c27]',
+                  head_cell:
+                    'w-11 rounded-md text-[11px] font-medium uppercase text-[#64748b] dark:text-[#94a3b8]',
+                  cell: 'h-11 w-11 p-0 text-center text-[13px] relative focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-transparent',
+                  day: 'h-11 w-11 rounded-lg p-0 font-normal tabular-nums text-[#18202e] dark:text-[#e2eaf4] hover:bg-[#ede9e2] dark:hover:bg-[#131c27] aria-selected:opacity-100',
+                  day_selected:
+                    '!bg-[#0d7a6b] !text-white hover:!bg-[#0b6a5e] focus:!bg-[#0d7a6b] dark:!bg-[#2dd4bf] dark:!text-[#0c1118]',
+                  day_today:
+                    'font-semibold ring-1 ring-inset ring-[#0d7a6b]/60 dark:ring-[#2dd4bf]/60 rounded-lg',
+                  day_outside: 'text-[#94a3b8] dark:text-[#475569] opacity-50',
+                  day_disabled: 'text-[#94a3b8] dark:text-[#475569] opacity-40',
+                }}
+                components={{
+                  IconLeft: () => <ChevronLeft className="h-3.5 w-3.5" />,
+                  IconRight: () => <ChevronRight className="h-3.5 w-3.5" />,
+                  DayContent: ({ date }: { date: Date }) => {
+                    const key = format(date, 'yyyy-MM-dd');
+                    const dayEvents = eventDates.get(key);
+                    const isSelected = selectedDate ? isSameDay(date, selectedDate) : false;
+                    return (
+                      <span className="flex flex-col items-center justify-center leading-none">
+                        <span className="text-[13px] tabular-nums">{date.getDate()}</span>
+                        {dayEvents && dayEvents.length > 0 && (
+                          <span className="mt-1 flex items-center gap-[3px]">
+                            {dayEvents.slice(0, 3).map((ev, i) => (
+                              <span
+                                key={i}
+                                className={cn(
+                                  'h-1 w-1 rounded-full',
+                                  isSelected
+                                    ? 'bg-white/90 dark:bg-[#0c1118]/80'
+                                    : STATUS_CONFIG[ev.status].dotClass
+                                )}
+                              />
+                            ))}
+                          </span>
+                        )}
+                      </span>
+                    );
+                  },
+                }}
+              />
+            </section>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[340px_1fr]">
-          {/* Calendar */}
-          <section className={cn(PANEL, 'w-fit overflow-hidden mx-auto lg:mx-0')}>
-            <div className="flex items-center justify-between px-4 pt-4 pb-1">
-              <p className={EYEBROW}>Month view</p>
-              <button
-                type="button"
-                onClick={() => setSelectedDate(new Date())}
-                className="rounded-[8px] border border-[#e8e2da] bg-white px-2 py-1 font-mono text-[11px] text-[#64748b] transition-colors hover:bg-[#ede9e2] hover:text-[#18202e] dark:border-[#1c2d3d] dark:bg-[#101820] dark:text-[#6b8299] dark:hover:bg-[#131c27] dark:hover:text-[#e2eaf4]"
-              >
-                Today
-              </button>
-            </div>
-            <Calendar
-              mode="single"
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-              className="pointer-events-auto"
-              modifiers={{
-                hasEvent: (date) => eventDates.has(format(date, 'yyyy-MM-dd')),
-              }}
-              modifiersClassNames={{
-                hasEvent: 'font-bold',
-              }}
-              classNames={{
-                caption_label: 'font-serif text-[15px] font-medium text-[#18202e] dark:text-[#e2eaf4]',
-                nav_button:
-                  'h-7 w-7 rounded-[8px] border border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] p-0 text-[12px] text-[#64748b] dark:text-[#6b8299] opacity-100 hover:bg-[#ede9e2] dark:hover:bg-[#131c27] hover:text-[#18202e] dark:hover:text-[#e2eaf4]',
-                head_cell:
-                  'w-11 rounded-md font-mono text-[10px] font-normal uppercase text-[#a0aec0] dark:text-[#3d5166]',
-                cell: 'h-11 w-11 p-0 text-center text-[13px] relative focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-transparent',
-                day: 'h-11 w-11 rounded-[10px] p-0 font-normal tabular-nums text-[#18202e] dark:text-[#e2eaf4] hover:bg-[#ede9e2] dark:hover:bg-[#131c27] aria-selected:opacity-100',
-                day_selected:
-                  '!bg-[#0d7a6b] !text-white hover:!bg-[#0b6a5e] hover:!text-white focus:!bg-[#0d7a6b] focus:!text-white dark:!bg-[#2dd4bf] dark:!text-[#0c1118] dark:hover:!bg-[#2dd4bf] dark:focus:!bg-[#2dd4bf]',
-                day_today:
-                  'font-semibold ring-1 ring-inset ring-[#0d7a6b]/60 dark:ring-[#2dd4bf]/60 rounded-[10px]',
-                day_outside: 'text-[#a0aec0] dark:text-[#3d5166] opacity-50',
-                day_disabled: 'text-[#a0aec0] dark:text-[#3d5166] opacity-40',
-              }}
-              components={{
-                IconLeft: () => <ChevronLeft className="h-3.5 w-3.5" />,
-                IconRight: () => <ChevronRight className="h-3.5 w-3.5" />,
-                DayContent: ({ date }: { date: Date }) => {
-                  const key = format(date, 'yyyy-MM-dd');
-                  const dayEvents = eventDates.get(key);
-                  const isSelected = selectedDate ? isSameDay(date, selectedDate) : false;
-                  return (
-                    <span className="flex flex-col items-center justify-center leading-none">
-                      <span className="text-[13px] tabular-nums">{date.getDate()}</span>
-                      {dayEvents && dayEvents.length > 0 && (
-                        <span className="mt-1 flex items-center gap-[3px]">
-                          {dayEvents.slice(0, 3).map((ev, i) => (
-                            <span
-                              key={i}
-                              className={cn(
-                                'h-1.5 w-1.5 rounded-full',
-                                isSelected ? 'bg-white/85 dark:bg-[#0c1118]/70' : STATUS_CONFIG[ev.status].dotClass
-                              )}
-                            />
-                          ))}
-                          {dayEvents.length > 3 && (
-                            <span
-                              className={cn(
-                                'h-1.5 w-1.5 rounded-full',
-                                isSelected ? 'bg-white/60 dark:bg-[#0c1118]/50' : 'bg-[#a0aec0] dark:bg-[#3d5166]'
-                              )}
-                            />
-                          )}
-                        </span>
-                      )}
-                    </span>
-                  );
-                },
-              }}
-            />
-            <div className="border-t border-[#e8e2da] px-4 py-2.5 dark:border-[#1c2d3d]">
-              <p className="font-mono text-[11px] tabular-nums text-[#a0aec0] dark:text-[#3d5166]">
-                {events.length} deadline{events.length === 1 ? '' : 's'} tracked · {eventDates.size} active day{eventDates.size === 1 ? '' : 's'}
-              </p>
-            </div>
-          </section>
-
-          {/* Selected day agenda */}
-          <section className={cn(PANEL, 'min-w-0 overflow-hidden')}>
-            <div className="border-b border-[#e8e2da] px-4 py-3.5 dark:border-[#1c2d3d]">
-              <p className={EYEBROW}>Agenda</p>
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h2 className="font-serif text-[19px] font-medium leading-snug text-[#18202e] dark:text-[#e2eaf4]">
+            {/* Selected day agenda */}
+            <section className="min-w-0">
+              <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2 mb-3 flex items-baseline justify-between gap-3">
+                <h2 className="text-[14px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
                   {selectedDate ? format(selectedDate, 'EEEE, d MMMM yyyy') : 'Select a date'}
                 </h2>
                 {selectedDate && (
-                  <span className="font-mono text-[11px] tabular-nums text-[#a0aec0] dark:text-[#3d5166]">
+                  <span className="text-[12px] tabular-nums text-[#64748b] dark:text-[#94a3b8]">
                     {selectedEvents.length} item{selectedEvents.length === 1 ? '' : 's'}
                   </span>
                 )}
               </div>
-            </div>
-            <div className="p-4">
+
               {isLoading ? (
-                <div className="flex items-center gap-2.5 rounded-[10px] border border-[#e8e2da] px-3.5 py-4 dark:border-[#1c2d3d]">
+                <div className="flex items-center gap-2 py-8 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
                   <Loader2 className="h-4 w-4 animate-spin text-[#0d7a6b] dark:text-[#2dd4bf]" />
-                  <p className="text-[13px] text-[#64748b] dark:text-[#6b8299]">Loading calendar…</p>
+                  <span>Loading calendar…</span>
                 </div>
               ) : selectedEvents.length === 0 ? (
-                <div className="rounded-[10px] border border-dashed border-[#e8e2da] bg-[#faf8f4] px-4 py-8 text-center dark:border-[#1c2d3d] dark:bg-[#131c27]/40">
-                  <CalendarDays className="mx-auto h-6 w-6 text-[#a0aec0] dark:text-[#3d5166]" />
-                  <p className="mt-2 text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4]">Nothing scheduled</p>
-                  <p className="mt-0.5 text-[12px] text-[#64748b] dark:text-[#6b8299]">
-                    No paper deadlines fall on this date.
-                  </p>
+                <div className="py-10 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+                  No paper deadlines or exams scheduled for this date.
                 </div>
               ) : (
-                <ul className="space-y-2">
+                <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
                   {selectedEvents.map((ev) => {
                     const cfg = STATUS_CONFIG[ev.status];
-                    const Icon = cfg.icon;
                     return (
-                      <li
-                        key={ev.id}
-                        className="flex items-start gap-3 rounded-[10px] border border-[#ece7df] px-3 py-2.5 transition-colors hover:bg-[#ede9e2]/50 dark:border-[#1c2d3d] dark:hover:bg-[#131c27]"
-                      >
-                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]', cfg.tile)}>
-                          <Icon className="h-3.5 w-3.5" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-baseline gap-x-2">
-                            <p className="truncate text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4]">
-                              {ev.subjectName}
-                            </p>
-                            <span className="font-mono text-[11px] tabular-nums text-[#64748b] dark:text-[#6b8299]">
-                              {ev.subjectCode}
+                      <div key={ev.id} className="py-3.5 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-[13.5px] font-medium text-[#18202e] dark:text-[#f1f5f9] truncate">
+                            {ev.subjectName}{' '}
+                            <span className="font-mono text-[12px] font-normal text-[#64748b] dark:text-[#94a3b8]">
+                              ({ev.subjectCode})
                             </span>
-                          </div>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <span className="rounded-full border border-[#e8e2da] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#64748b] dark:border-[#1c2d3d] dark:text-[#6b8299]">
-                              {EXAM_TYPE_LABELS[ev.examType] || ev.examType}
-                            </span>
-                            <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-[#a0aec0] dark:text-[#3d5166]">
-                              <Clock className="h-3 w-3" />
-                              {format(ev.deadlineDate, 'd MMM yyyy')}
-                            </span>
-                            <span className={cn('rounded-full border px-2 py-0.5 text-[10px] font-medium', cfg.pill)}>
-                              {cfg.label}
-                            </span>
-                          </div>
+                          </p>
+                          <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">
+                            {EXAM_TYPE_LABELS[ev.examType] || ev.examType} · Deadline{' '}
+                            {format(ev.deadlineDate, 'd MMM yyyy')}
+                          </p>
                         </div>
-                      </li>
+                        <span className={cn('text-[12px] font-semibold shrink-0', cfg.textClass)}>
+                          {cfg.label}
+                        </span>
+                      </div>
                     );
                   })}
-                </ul>
+                </div>
               )}
-            </div>
-          </section>
-        </div>
+            </section>
+          </div>
 
-        {/* All upcoming events list */}
-        <section className={cn(PANEL, 'overflow-hidden')}>
-          <div className="border-b border-[#e8e2da] px-4 py-3.5 dark:border-[#1c2d3d]">
-            <p className={EYEBROW}>All deadlines</p>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="font-serif text-[19px] font-medium leading-snug text-[#18202e] dark:text-[#e2eaf4]">
-                All Paper Deadlines
+          {/* All deadlines — clean borderless table */}
+          <section>
+            <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2 mb-1 flex items-baseline justify-between gap-3">
+              <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                All paper deadlines
               </h2>
-              <span className="font-mono text-[11px] tabular-nums text-[#a0aec0] dark:text-[#3d5166]">
+              <span className="text-[12px] font-semibold tabular-nums text-[#64748b] dark:text-[#94a3b8]">
                 {events.length} total
               </span>
             </div>
-          </div>
-          <div className="p-4">
+
             {isLoading ? (
-              <div className="flex items-center gap-2.5 rounded-[10px] border border-[#e8e2da] px-3.5 py-4 dark:border-[#1c2d3d]">
+              <div className="flex items-center gap-2 py-8 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
                 <Loader2 className="h-4 w-4 animate-spin text-[#0d7a6b] dark:text-[#2dd4bf]" />
-                <p className="text-[13px] text-[#64748b] dark:text-[#6b8299]">Loading deadlines…</p>
+                <span>Loading deadlines…</span>
               </div>
             ) : events.length === 0 ? (
-              <div className="rounded-[10px] border border-dashed border-[#e8e2da] bg-[#faf8f4] px-4 py-8 text-center dark:border-[#1c2d3d] dark:bg-[#131c27]/40">
-                <Inbox className="mx-auto h-6 w-6 text-[#a0aec0] dark:text-[#3d5166]" />
-                <p className="mt-2 text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4]">No deadlines yet</p>
-                <p className="mt-0.5 text-[12px] text-[#64748b] dark:text-[#6b8299]">
-                  No exam sessions or papers found for your department.
-                </p>
-              </div>
+              <p className="py-10 text-center text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+                No exam sessions or papers found for your department.
+              </p>
             ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {events
-                  .sort((a, b) => a.date.getTime() - b.date.getTime())
-                  .map((ev) => {
-                    const cfg = STATUS_CONFIG[ev.status];
-                    const Icon = cfg.icon;
-                    const active = selectedDate ? isSameDay(ev.date, selectedDate) : false;
-                    return (
-                      <button
-                        key={ev.id}
-                        onClick={() => setSelectedDate(ev.date)}
-                        className={cn(
-                          'flex items-center gap-2.5 rounded-[10px] border border-[#ece7df] px-2.5 py-2 text-left transition-colors hover:bg-[#ede9e2]/60 dark:border-[#1c2d3d] dark:hover:bg-[#131c27]',
-                          active && 'border-[#0d7a6b]/50 ring-1 ring-[#0d7a6b]/30 dark:border-[#2dd4bf]/40 dark:ring-[#2dd4bf]/25'
-                        )}
-                      >
-                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px]', cfg.tile)}>
-                          <Icon className="h-3.5 w-3.5" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[12px] font-medium text-[#18202e] dark:text-[#e2eaf4]">{ev.label}</p>
-                          <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#a0aec0] dark:text-[#3d5166]">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#e8e2da] dark:border-[#1c2d3d] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+                      <th className="py-2.5 pr-4">Subject</th>
+                      <th className="py-2.5 px-4">Code</th>
+                      <th className="py-2.5 px-4">Exam Type</th>
+                      <th className="py-2.5 px-4">Date</th>
+                      <th className="py-2.5 pl-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
+                    {events.map((ev) => {
+                      const cfg = STATUS_CONFIG[ev.status];
+                      const active = selectedDate ? isSameDay(ev.date, selectedDate) : false;
+                      return (
+                        <tr
+                          key={ev.id}
+                          onClick={() => setSelectedDate(ev.date)}
+                          className={cn(
+                            'cursor-pointer transition-colors hover:bg-[#ede9e2]/45 dark:hover:bg-[#131c27]/60',
+                            active && 'bg-[#eaf6f4]/70 dark:bg-[rgba(45,212,191,0.08)]'
+                          )}
+                        >
+                          <td className="py-3 pr-4 font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                            {ev.subjectName}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[12px] text-[#64748b] dark:text-[#94a3b8]">
+                            {ev.subjectCode}
+                          </td>
+                          <td className="py-3 px-4 text-[#475569] dark:text-[#cbd5e1]">
+                            {EXAM_TYPE_LABELS[ev.examType] || ev.examType}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[12px] text-[#475569] dark:text-[#cbd5e1] whitespace-nowrap">
                             {format(ev.date, 'd MMM yyyy')}
-                          </p>
-                        </div>
-                        <span className={cn('h-2 w-2 shrink-0 rounded-full', cfg.dotClass)} />
-                      </button>
-                    );
-                  })}
+                          </td>
+                          <td className={cn('py-3 pl-4 text-right font-semibold whitespace-nowrap', cfg.textClass)}>
+                            {cfg.label}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
-          </div>
-        </section>
-      </div>
+          </section>
+        </div>
       </HodPageShell>
     </DashboardLayout>
   );

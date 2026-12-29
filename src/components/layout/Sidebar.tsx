@@ -39,7 +39,7 @@ const roleNavItems = {
   hod: [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
     { icon: Calendar, label: 'Exam Sessions', path: '/hod/sessions' },
-    { icon: Clock, label: 'Paper Calendar', path: '/hod/calendar' },
+    { icon: Clock, label: 'Exam Schedule', path: '/hod/calendar' },
     { icon: FileCheck, label: 'Review Papers', path: '/review' },
     { icon: Users, label: 'Department', path: '/department' },
     { icon: Bell, label: 'Teacher Alerts', path: '/hod/alerts' },
@@ -307,18 +307,12 @@ export function Sidebar({
           )}
         </div>
         {(!collapsed || isMobile) && (
-          <div
-            className="px-3 py-[9px] rounded-[8px] border transition-colors"
-            style={{
-              backgroundColor: 'var(--accent-soft, rgba(13,122,107,0.1))',
-              borderColor: 'var(--accent-ring, rgba(13,122,107,0.2))',
-            }}
-          >
-            <p className="text-[9px] font-bold text-[#a0aec0] dark:text-[#3d5166] tracking-[0.1em] uppercase mb-[3px]">
+          <div className="pt-2.5 border-t border-[#e8e2da]/70 dark:border-[#1c2d3d]/70">
+            <p className="text-[9.5px] font-semibold text-[#64748b] dark:text-[#94a3b8] tracking-[0.1em] uppercase">
               {departmentName ? 'Department' : 'Role'}
             </p>
             <p
-              className="text-[11.5px] font-medium leading-[1.4] line-clamp-2"
+              className="text-[12.5px] font-semibold leading-snug line-clamp-2 mt-0.5"
               style={{ color: 'var(--accent-color, #0d7a6b)' }}
             >
               {departmentName || getRoleBadge()}

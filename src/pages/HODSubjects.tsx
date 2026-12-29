@@ -456,15 +456,15 @@ export default function HODSubjects() {
         <div className="w-full px-3.5 sm:px-10 pt-6 sm:pt-[34px] pb-20 sm:pb-16">
           <div className="w-full max-w-[1280px] mx-auto">
             {/* Hero Header */}
-            <div className="mb-[26px] flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
+            <div className="mb-10 sm:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6">
               <div className="min-w-0">
-                <p className="mb-[7px] text-[#a0aec0] dark:text-[#3d5166] text-[10.5px] font-semibold tracking-[0.09em] uppercase">
+                <p className="mb-[7px] text-[#a0aec0] dark:text-[#94a3b8] text-[10.5px] font-semibold tracking-[0.09em] uppercase">
                   Confidential · Examination Cycle 2025
                 </p>
                 <h1 className="m-0 font-serif italic font-light text-[28px] sm:text-[43px] leading-[1.15] tracking-[-0.025em] break-words">
                   Subject Catalog <em className="not-italic text-[var(--accent-color,#0d7a6b)] dark:text-[#2dd4bf]">Management</em>
                 </h1>
-                <p className="mt-[10px] text-[12px] sm:text-[12.5px] text-[#64748b] dark:text-[#6b8299]">
+                <p className="mt-[10px] text-[12px] sm:text-[12.5px] text-[#64748b] dark:text-[#b2c2d3]">
                   Official format for curriculum subjects. Configure offering department, programme &amp; semesters to populate Examiner Panels.
                 </p>
               </div>
@@ -475,21 +475,21 @@ export default function HODSubjects() {
                     downloadSubjectTemplate(programme, semester);
                     toast.success('Downloaded Excel template!');
                   }}
-                  className="h-9 px-[13px] flex items-center justify-center gap-[7px] rounded-[8px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[#64748b] dark:text-[#6b8299] text-[11.5px] font-medium hover:opacity-90 w-full sm:w-auto"
+                  className="h-9 px-[13px] flex items-center justify-center gap-[7px] rounded-[8px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[#64748b] dark:text-[#b2c2d3] text-[11.5px] font-medium hover:opacity-90 w-full sm:w-auto"
                 >
                   <Download className="h-3.5 w-3.5" /> Official Excel format
                 </button>
                 <button
                   type="button"
                   onClick={() => setBulkUploadOpen(true)}
-                  className="h-9 px-[13px] flex items-center justify-center gap-[7px] rounded-[8px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[#64748b] dark:text-[#6b8299] text-[11.5px] font-medium hover:opacity-90 w-full sm:w-auto"
+                  className="h-9 px-[13px] flex items-center justify-center gap-[7px] rounded-[8px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[#64748b] dark:text-[#b2c2d3] text-[11.5px] font-medium hover:opacity-90 w-full sm:w-auto"
                 >
                   <Upload className="h-3.5 w-3.5" /> Bulk upload Excel
                 </button>
                 <Link to="/hod/panels">
                   <button
                     type="button"
-                    className="h-9 px-[13px] flex items-center justify-center gap-[7px] rounded-[8px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[#64748b] dark:text-[#6b8299] text-[11.5px] font-medium hover:opacity-90 w-full sm:w-auto"
+                    className="h-9 px-[13px] flex items-center justify-center gap-[7px] rounded-[8px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[#64748b] dark:text-[#b2c2d3] text-[11.5px] font-medium hover:opacity-90 w-full sm:w-auto"
                   >
                     <span>Examiner Panels</span>
                     <ChevronRight className="h-3.5 w-3.5 text-[#0d7a6b] dark:text-[#2dd4bf]" />
@@ -498,32 +498,27 @@ export default function HODSubjects() {
               </div>
             </div>
 
-            {/* Official Subject Catalog Form Card */}
-            <section className="w-full rounded-[14px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] shadow-sm overflow-hidden mb-8">
-              {/* Card top toolbar */}
-              <div className="px-4 sm:px-5 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e8e2da] dark:border-[#1c2d3d] bg-[#fbf9f6] dark:bg-[#0c1118]">
+            {/* Official Subject Catalog Form Section */}
+            <section className="w-full border-t border-[#e8e2da] dark:border-[#1c2d3d] pt-6 mb-10">
+              {/* Section header toolbar */}
+              <div className="pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-serif italic text-[16px] font-medium text-[#18202e] dark:text-[#e2eaf4]">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h2 className="text-[16px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
                       {editingCatalogId ? 'Edit Subject Catalog' : 'New Subject Catalog'}
+                    </h2>
+                    <span className="text-[11px] font-medium text-[#64748b] dark:text-[#94a3b8]">
+                      {editingCatalogId ? 'Editing saved draft' : 'Draft'}
                     </span>
-                    <Badge variant={editingCatalogId ? 'outline' : 'secondary'} className="text-[10px] uppercase font-mono">
-                      {editingCatalogId ? 'Editing' : 'New Draft'}
-                    </Badge>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#64748b] dark:text-[#6b8299]">
-                    Official unified format. Configured courses populate automatically when selecting this programme &amp; semester in Examiner Panels.
+                  <p className="mt-1 text-[12.5px] text-[#64748b] dark:text-[#94a3b8]">
+                    Configured courses populate automatically when selecting this programme &amp; semester in Examiner Panels.
                   </p>
                 </div>
-                <div className="flex items-center gap-2 flex-wrap sm:shrink-0">
-                  <span
-                    className="px-2.5 py-1 rounded-full font-mono text-[10px] font-medium"
-                    style={{
-                      backgroundColor: 'var(--accent-soft, rgba(13,122,107,0.08))',
-                      color: 'var(--accent-color, #0d7a6b)',
-                    }}
-                  >
-                    {courses.length} courses · {totalCredits} credits
+                <div className="flex items-center gap-3 flex-wrap sm:shrink-0">
+                  <span className="text-[12.5px] text-[#475569] dark:text-[#cbd5e1] tabular-nums">
+                    Courses: <strong className="text-[#18202e] dark:text-[#f1f5f9]">{courses.length}</strong> · Credits:{' '}
+                    <strong className="text-[#18202e] dark:text-[#f1f5f9]">{totalCredits}</strong>
                   </span>
                   <Button
                     variant="outline"
@@ -532,7 +527,7 @@ export default function HODSubjects() {
                       downloadSubjectTemplate(programme, semester);
                       toast.success('Downloaded Excel template!');
                     }}
-                    className="h-8 text-[11.5px] border-[#d0d7de] dark:border-[#2a3847] bg-white dark:bg-[#101820]"
+                    className="h-8 text-[12px] border-[#d0d7de] dark:border-[#2a3847] bg-white dark:bg-[#101820]"
                   >
                     <Download className="w-3.5 h-3.5 mr-1.5 text-[var(--accent-color,#0d7a6b)] dark:text-[#2dd4bf]" />
                     Template
@@ -540,25 +535,22 @@ export default function HODSubjects() {
                 </div>
               </div>
 
-              <div className="p-5 sm:p-6 space-y-6">
-                {/* 1. Academic Particulars Configuration Block */}
-                <div className="rounded-[12px] border border-[#d0d7de] dark:border-[#2a3847] bg-[#fafbfc] dark:bg-[#0e1622] p-4 sm:p-5 shadow-xs">
-                  <div className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-[#e2e8f0] dark:border-[#1e2a38] pb-2.5">
+              <div className="py-5 space-y-6">
+                {/* 1. Academic Particulars Configuration — clean flat grid */}
+                <div className="pb-5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                  <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-[13px] font-bold text-[#1c2430] dark:text-[#e6edf3] flex items-center gap-2">
-                        <span>Subject Catalog Course &amp; Academic Particulars</span>
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-[var(--accent-soft,rgba(13,122,107,0.1))] text-[var(--accent-color,#0d7a6b)] dark:text-[#2dd4bf]">
-                          Panel Aligned
-                        </span>
+                      <h3 className="text-[14px] font-semibold text-[#1c2430] dark:text-[#f1f5f9]">
+                        Academic Particulars
                       </h3>
-                      <p className="text-[11.5px] text-[#64748b] dark:text-[#6b8299] mt-0.5">
-                        Matches official university format. Selecting course in Examiner Panels auto-fills these particulars.
+                      <p className="text-[12px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">
+                        Matches official university format and auto-fills Examiner Panels.
                       </p>
                     </div>
 
                     {editingCatalogId && (
-                      <span className="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/50 flex items-center gap-1.5 self-start sm:self-auto">
-                        <Edit3 className="h-3 w-3" />
+                      <span className="text-[12px] font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5 self-start sm:self-auto">
+                        <Edit3 className="h-3.5 w-3.5" />
                         <span>Editing Saved Catalog</span>
                       </span>
                     )}
@@ -724,41 +716,37 @@ export default function HODSubjects() {
             </div>
           </div>
         ) : (
-          <div className="rounded-[14px] border border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-center gap-2 text-[12px] text-[#64748b] dark:text-[#6b8299]">
-              <Info className="h-4 w-4 text-[#0d7a6b] dark:text-[#2dd4bf] shrink-0" />
-              <span>
-                Configuring courses for <strong className="text-[#18202e] dark:text-[#e2eaf4]">{programme}</strong> · Semester{' '}
-                <strong className="text-[#18202e] dark:text-[#e2eaf4]">{semester}</strong> (Batch{' '}
-                <strong className="text-[#18202e] dark:text-[#e2eaf4]">{batch}</strong>).
-              </span>
-            </div>
+          <div className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12.5px] text-[#64748b] dark:text-[#b2c2d3]">
+            <span>
+              Configuring courses for <strong className="text-[#18202e] dark:text-[#f1f5f9]">{programme}</strong> · Semester{' '}
+              <strong className="text-[#18202e] dark:text-[#f1f5f9]">{semester}</strong> (Batch{' '}
+              <strong className="text-[#18202e] dark:text-[#f1f5f9]">{batch}</strong>).
+            </span>
 
             <button
               type="button"
               onClick={handlePrefillDefaults}
-              className="w-full sm:w-auto h-7 px-3 text-[11px] font-semibold gap-1.5 text-[#0d7a6b] dark:text-[#2dd4bf] border border-[#0d7a6b]/30 rounded-md hover:bg-[#0d7a6b]/10 transition-colors inline-flex items-center justify-center"
+              className="text-[12px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4 self-start sm:self-auto"
             >
-              <Sparkles className="h-3 w-3" />
-              <span>Prefill Syllabus Defaults</span>
+              Prefill Syllabus Defaults
             </button>
           </div>
         )}
 
-        {/* 2. Course Table Editor Card */}
-        <div className="rounded-[14px] border border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] shadow-xs overflow-hidden">
-          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#fbf9f6] dark:bg-[#0c1118]">
+        {/* 2. Course Table Editor — flat hairline section */}
+        <div className="pt-2 overflow-hidden">
+          <div className="pb-3.5 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                <h3 className="text-[13.5px] sm:text-[14px] font-semibold text-[#18202e] dark:text-[#e2eaf4]">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
                   Courses for Semester {semester}
                 </h3>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#64748b] dark:text-[#6b8299] border border-[#e8e2da] dark:border-[#1c2d3d]">
+                <span className="text-[12px] tabular-nums text-[#64748b] dark:text-[#94a3b8]">
                   {courses.length} course{courses.length === 1 ? '' : 's'} · {totalCredits} credits
                 </span>
               </div>
-              <p className="text-[11px] sm:text-[11.5px] text-[#64748b] dark:text-[#6b8299] mt-0.5">
-                Add, edit, or remove courses and course codes. Course codes keep changing and can be updated freely.
+              <p className="text-[12px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">
+                Add, edit, or remove courses and course codes. Course codes can be updated freely.
               </p>
             </div>
 
@@ -785,14 +773,14 @@ export default function HODSubjects() {
 
           {/* Courses Table */}
           {courses.length === 0 ? (
-            <div className="p-8 sm:p-12 text-center text-[#64748b] dark:text-[#6b8299]">
+            <div className="p-8 sm:p-12 text-center text-[#64748b] dark:text-[#b2c2d3]">
               <div className="w-12 h-12 rounded-full bg-[#0d7a6b]/10 dark:bg-[#0d7a6b]/20 flex items-center justify-center mx-auto mb-3 text-[#0d7a6b] dark:text-[#2dd4bf]">
                 <BookOpen className="h-6 w-6" />
               </div>
               <p className="text-[14px] font-semibold text-[#18202e] dark:text-[#e2eaf4]">
                 No courses configured for Semester {semester} yet
               </p>
-              <p className="text-[12px] text-[#64748b] dark:text-[#6b8299] mt-1 max-w-md mx-auto">
+              <p className="text-[12px] text-[#64748b] dark:text-[#b2c2d3] mt-1 max-w-md mx-auto">
                 Add courses manually using the button below, prefill from standard syllabus, or bulk upload from Excel/CSV.
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 w-full sm:w-auto">
@@ -824,7 +812,7 @@ export default function HODSubjects() {
             </div>
           ) : (
             <div className="w-full overflow-x-auto">
-              <div className="sm:hidden px-4 py-1.5 text-[10.5px] font-medium text-[#64748b] dark:text-[#6b8299] bg-slate-50 dark:bg-slate-900 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+              <div className="sm:hidden px-4 py-1.5 text-[10.5px] font-medium text-[#64748b] dark:text-[#b2c2d3] bg-slate-50 dark:bg-slate-900 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
                 ← Swipe table sideways to edit all course fields →
               </div>
               <table className="w-full min-w-[700px] text-left border-collapse table-fixed text-[12px]">
@@ -853,7 +841,7 @@ export default function HODSubjects() {
                       className="hover:bg-[#fbf9f6] dark:hover:bg-[#121c27] transition-colors group"
                     >
                       {/* S.No */}
-                      <td className="py-2 px-3 text-center font-semibold text-[#64748b] dark:text-[#6b8299] text-[11.5px]">
+                      <td className="py-2 px-3 text-center font-semibold text-[#64748b] dark:text-[#b2c2d3] text-[11.5px]">
                         {index + 1}
                       </td>
 
@@ -942,7 +930,7 @@ export default function HODSubjects() {
 
           {/* Bottom Save & Overwrite Footer */}
           <div className="p-4 sm:p-5 border-t border-[#e8e2da] dark:border-[#1c2d3d] bg-[#fbf9f6] dark:bg-[#0c1118] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-[12px] text-[#64748b] dark:text-[#6b8299] flex items-center gap-2">
+            <div className="text-[12px] text-[#64748b] dark:text-[#b2c2d3] flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#10b981] shrink-0" />
               <span className="truncate">
                 Target: <strong className="text-[#18202e] dark:text-[#e2eaf4]">{isAddingNewProgramme ? customProgramme || 'New Programme' : programme}</strong> · Sem{' '}
@@ -984,16 +972,16 @@ export default function HODSubjects() {
     <section className="w-full rounded-[14px] border border-[#d0d7de] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] shadow-sm p-5 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#3d5166] mb-1">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#a0aec0] dark:text-[#94a3b8] mb-1">
                 Saved Catalogs
               </p>
               <h3 className="text-[14px] font-semibold text-[#18202e] dark:text-[#e2eaf4] flex items-center gap-2">
                 <span>Configured Subject Catalogs</span>
-                <span className="font-semibold text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#64748b] dark:text-[#6b8299] border border-[#e8e2da] dark:border-[#1c2d3d]">
+                <span className="font-semibold text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#64748b] dark:text-[#b2c2d3] border border-[#e8e2da] dark:border-[#1c2d3d]">
                   {savedCatalogs.length} saved
                 </span>
               </h3>
-              <p className="text-[11.5px] text-[#64748b] dark:text-[#6b8299] mt-0.5">
+              <p className="text-[11.5px] text-[#64748b] dark:text-[#b2c2d3] mt-0.5">
                 All semester courses configured for HOD panels. Click &quot;Edit&quot; to modify or overwrite any catalog.
               </p>
             </div>
@@ -1001,7 +989,7 @@ export default function HODSubjects() {
             {/* Filter and Search */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
               <div className="relative w-full sm:w-60">
-                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748b] dark:text-[#6b8299]" />
+                <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#64748b] dark:text-[#b2c2d3]" />
                 <input
                   value={searchCatalogQuery}
                   onChange={(e) => setSearchCatalogQuery(e.target.value)}
@@ -1026,10 +1014,10 @@ export default function HODSubjects() {
           </div>
 
           {filteredSavedCatalogs.length === 0 ? (
-            <div className="py-10 text-center text-[#64748b] dark:text-[#6b8299]">
-              <Layers className="h-8 w-8 mx-auto mb-2 opacity-30 text-[#a0aec0] dark:text-[#3d5166]" />
+            <div className="py-10 text-center text-[#64748b] dark:text-[#b2c2d3]">
+              <Layers className="h-8 w-8 mx-auto mb-2 opacity-30 text-[#a0aec0] dark:text-[#94a3b8]" />
               <p className="text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4]">No saved subject catalogs match your criteria</p>
-              <p className="text-[11.5px] text-[#64748b] dark:text-[#6b8299] mt-1">
+              <p className="text-[11.5px] text-[#64748b] dark:text-[#b2c2d3] mt-1">
                 Configure courses above and click &quot;Save Semester Subject Catalog&quot;.
               </p>
             </div>
@@ -1059,12 +1047,12 @@ export default function HODSubjects() {
                               Sem {cat.semester}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#64748b] dark:text-[#6b8299] mt-0.5">
+                          <p className="text-[11px] text-[#64748b] dark:text-[#b2c2d3] mt-0.5">
                             {cat.session_label} {cat.batch ? `· Batch ${cat.batch}` : ''}
                           </p>
                         </div>
 
-                        <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#64748b] dark:text-[#6b8299] border border-[#e8e2da] dark:border-[#1c2d3d] shrink-0">
+                        <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[#64748b] dark:text-[#b2c2d3] border border-[#e8e2da] dark:border-[#1c2d3d] shrink-0">
                           {cat.courses.length} courses
                         </span>
                       </div>
@@ -1075,20 +1063,20 @@ export default function HODSubjects() {
                           <span
                             key={i}
                             title={`${c.code}: ${c.title}`}
-                            className="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[#e8e2da] dark:border-[#1c2d3d] bg-[#fbf9f6] dark:bg-[#0c1118] text-[#64748b] dark:text-[#6b8299] truncate max-w-[150px]"
+                            className="px-1.5 py-0.5 rounded text-[10px] font-mono border border-[#e8e2da] dark:border-[#1c2d3d] bg-[#fbf9f6] dark:bg-[#0c1118] text-[#64748b] dark:text-[#b2c2d3] truncate max-w-[150px]"
                           >
                             {c.code || c.title}
                           </span>
                         ))}
                         {cat.courses.length > 5 && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] text-[#64748b] dark:text-[#6b8299] bg-slate-100 dark:bg-slate-800">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] text-[#64748b] dark:text-[#b2c2d3] bg-slate-100 dark:bg-slate-800">
                             +{cat.courses.length - 5} more
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#e8e2da] dark:border-[#1c2d3d] flex items-center justify-between text-[11px] text-[#64748b] dark:text-[#6b8299]">
+                    <div className="pt-3 border-t border-[#e8e2da] dark:border-[#1c2d3d] flex items-center justify-between text-[11px] text-[#64748b] dark:text-[#b2c2d3]">
                       <span className="text-[10.5px]">
                         Updated {new Date(cat.updated_at).toLocaleDateString()}
                       </span>
@@ -1143,7 +1131,7 @@ export default function HODSubjects() {
               <Upload className="h-4 w-4 text-[#0d7a6b] dark:text-[#2dd4bf] shrink-0" />
               <span>Bulk Upload Courses for Semester {semester}</span>
             </DialogTitle>
-            <DialogDescription className="text-[11.5px] sm:text-[12px] text-[#64748b] dark:text-[#6b8299]">
+            <DialogDescription className="text-[11.5px] sm:text-[12px] text-[#64748b] dark:text-[#b2c2d3]">
               Upload an Excel (.xlsx / .xls / .csv) sheet or paste tabular text directly from Google Sheets or Excel.
             </DialogDescription>
           </DialogHeader>
@@ -1157,7 +1145,7 @@ export default function HODSubjects() {
                 'py-2 px-2 sm:px-4 text-[11.5px] sm:text-[12.5px] font-semibold text-center border-b-2 transition-all truncate',
                 bulkActiveTab === 'file'
                   ? 'border-[#0d7a6b] text-[#0d7a6b] dark:text-[#2dd4bf]'
-                  : 'border-transparent text-[#64748b] dark:text-[#6b8299] hover:text-[#18202e]'
+                  : 'border-transparent text-[#64748b] dark:text-[#b2c2d3] hover:text-[#18202e]'
               )}
             >
               Upload Excel / CSV
@@ -1169,7 +1157,7 @@ export default function HODSubjects() {
                 'py-2 px-2 sm:px-4 text-[11.5px] sm:text-[12.5px] font-semibold text-center border-b-2 transition-all truncate',
                 bulkActiveTab === 'paste'
                   ? 'border-[#0d7a6b] text-[#0d7a6b] dark:text-[#2dd4bf]'
-                  : 'border-transparent text-[#64748b] dark:text-[#6b8299] hover:text-[#18202e]'
+                  : 'border-transparent text-[#64748b] dark:text-[#b2c2d3] hover:text-[#18202e]'
               )}
             >
               Quick Paste Text
@@ -1187,7 +1175,7 @@ export default function HODSubjects() {
                   <p className="text-[12.5px] sm:text-[13px] font-semibold text-[#18202e] dark:text-[#e2eaf4] break-words">
                     {uploadedFileName || 'Click to select or drag & drop file'}
                   </p>
-                  <p className="text-[11px] sm:text-[11.5px] text-[#64748b] dark:text-[#6b8299] mt-1">
+                  <p className="text-[11px] sm:text-[11.5px] text-[#64748b] dark:text-[#b2c2d3] mt-1">
                     Supports .xlsx, .xls, .csv. Columns: Course Code, Course Title, Credits, Course Nature.
                   </p>
                   <input
@@ -1199,7 +1187,7 @@ export default function HODSubjects() {
                   />
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-[11.5px] text-[#64748b] dark:text-[#6b8299]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-[11.5px] text-[#64748b] dark:text-[#b2c2d3]">
                   <span>Need the standard template?</span>
                   <button
                     type="button"
@@ -1254,7 +1242,7 @@ export default function HODSubjects() {
                       <span className="flex-1 truncate text-[#18202e] dark:text-[#e2eaf4]">
                         {c.title || '(no title)'}
                       </span>
-                      <span className="text-[#64748b] dark:text-[#6b8299] text-[10.5px] shrink-0 text-right">
+                      <span className="text-[#64748b] dark:text-[#b2c2d3] text-[10.5px] shrink-0 text-right">
                         {c.credits} cr · {c.nature}
                       </span>
                     </div>
@@ -1323,7 +1311,7 @@ export default function HODSubjects() {
               <Trash2 className="h-4 w-4 shrink-0" />
               <span>Delete Subject Catalog?</span>
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748b] dark:text-[#6b8299]">
+            <DialogDescription className="text-[12px] text-[#64748b] dark:text-[#b2c2d3]">
               Are you sure you want to delete the course catalog for{' '}
               <strong>
                 {catalogToDelete?.programme} · Semester {catalogToDelete?.semester} (Batch {catalogToDelete?.batch})
