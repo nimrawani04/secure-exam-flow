@@ -177,14 +177,22 @@ export default function HODCalendar() {
         }
       >
         <div className="space-y-8">
-          {/* Minimal hairline status bar */}
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-[#e8e2da] dark:border-[#1c2d3d] py-3 text-[12.5px]">
+          {/* Status strip — matches dashboard design (label on top, big number below, no dots) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-[#e8e2da] dark:border-[#1c2d3d] divide-y lg:divide-y-0 divide-[#e8e2da] dark:divide-[#1c2d3d]">
             {(Object.entries(STATUS_CONFIG) as [PaperStatusKey, (typeof STATUS_CONFIG)[PaperStatusKey]][]).map(
-              ([key, cfg]) => (
-                <div key={key} className="inline-flex items-center gap-1.5">
-                  <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dotClass)} />
-                  <span className="text-[#475569] dark:text-[#b2c2d3]">{cfg.label}:</span>
-                  <span className="font-bold tabular-nums text-[#18202e] dark:text-[#f1f5f9]">
+              ([key, cfg], i) => (
+                <div
+                  key={key}
+                  className={cn(
+                    'flex flex-col gap-1 px-4 py-3.5',
+                    i < 5 && 'lg:border-r lg:border-[#e8e2da] dark:lg:border-[#1c2d3d]',
+                    i % 2 === 0 && 'border-r border-[#e8e2da] dark:border-[#1c2d3d] sm:border-r-0 lg:border-r'
+                  )}
+                >
+                  <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                    {cfg.label}
+                  </span>
+                  <span className={cn('font-sans text-[28px] sm:text-[30px] font-semibold leading-tight tabular-nums', cfg.textClass)}>
                     {statusCounts[key]}
                   </span>
                 </div>

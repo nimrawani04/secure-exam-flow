@@ -63,40 +63,52 @@ export function useHODExamSessions() {
         return;
       }
 
-      // For each session, count assigned teachers and submitted papers
-      const mapped: DepartmentExamSession[] = await Promise.all(
-        (data || []).map(async (s) => {
-          // Count assigned teachers
-          const { count: teacherCount } = await supabase
-            .from('teacher_subjects')
-            .select('id', { count: 'exact', head: true })
-            .eq('subject_id', s.subject_id);
+      const rows = data || [];
+      if (rows.length === 0) {
+        setSessions([]);
+        return;
+      }
 
-          // Count submitted papers for this subject + exam type
-          const { count: paperCount } = await supabase
-            .from('exam_papers')
-            .select('id', { count: 'exact', head: true })
-            .eq('subject_id', s.subject_id)
-            .eq('exam_type', s.exam_type)
-            .in('status', ['pending_review', 'approved', 'locked', 'submitted']);
+      // Batch count assigned teachers and submitted papers (2 queries instead of 2*N)
+      const subjectIds = Array.from(new Set(rows.map((s) => s.subject_id)));
+      const [teacherRes, paperRes] = await Promise.all([
+        supabase
+          .from('teacher_subjects')
+          .select('subject_id')
+          .in('subject_id', subjectIds),
+        supabase
+          .from('exam_papers')
+          .select('subject_id, exam_type')
+          .in('subject_id', subjectIds)
+          .in('status', ['pending_review', 'approved', 'locked', 'submitted']),
+      ]);
 
-          return {
-            id: s.id,
-            departmentId: s.department_id,
-            subjectId: s.subject_id,
-            subjectName: (s.subjects as any)?.name || 'Unknown',
-            subjectCode: (s.subjects as any)?.code || '',
-            examType: s.exam_type,
-            semester: s.semester,
-            examDate: new Date(s.exam_date),
-            submissionDeadline: new Date(s.submission_deadline),
-            status: s.status,
-            createdAt: new Date(s.created_at),
-            totalTeachers: teacherCount || 0,
-            submittedCount: paperCount || 0,
-          };
-        })
-      );
+      const teacherCountMap = new Map<string, number>();
+      for (const row of teacherRes.data || []) {
+        teacherCountMap.set(row.subject_id, (teacherCountMap.get(row.subject_id) || 0) + 1);
+      }
+
+      const paperCountMap = new Map<string, number>();
+      for (const row of paperRes.data || []) {
+        const key = `${row.subject_id}-${row.exam_type}`;
+        paperCountMap.set(key, (paperCountMap.get(key) || 0) + 1);
+      }
+
+      const mapped: DepartmentExamSession[] = rows.map((s) => ({
+        id: s.id,
+        departmentId: s.department_id,
+        subjectId: s.subject_id,
+        subjectName: (s.subjects as any)?.name || 'Unknown',
+        subjectCode: (s.subjects as any)?.code || '',
+        examType: s.exam_type,
+        semester: s.semester,
+        examDate: new Date(s.exam_date),
+        submissionDeadline: new Date(s.submission_deadline),
+        status: s.status,
+        createdAt: new Date(s.created_at),
+        totalTeachers: teacherCountMap.get(s.subject_id) || 0,
+        submittedCount: paperCountMap.get(`${s.subject_id}-${s.exam_type}`) || 0,
+      }));
 
       setSessions(mapped);
     } catch (err) {
@@ -104,7 +116,7 @@ export function useHODExamSessions() {
     } finally {
       setIsLoading(false);
     }
-  }, [user, profile?.department_id]);
+  }, [user?.id, profile?.department_id]);
 
   const fetchSubjects = useCallback(async () => {
     if (!profile?.department_id) return;

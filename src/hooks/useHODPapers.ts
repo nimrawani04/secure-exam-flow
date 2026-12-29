@@ -106,7 +106,7 @@ export function useHODPapers() {
     } finally {
       setIsLoading(false);
     }
-  }, [user, profile?.department_id]);
+  }, [user?.id, profile?.department_id]);
 
   useEffect(() => {
     fetchPapers();

@@ -26,7 +26,15 @@ import { applyStoredAccent, applyInitialTheme } from "./lib/theme";
 import { DeepLinkHandler } from "./components/DeepLinkHandler";
 import { CookieConsent } from "./components/CookieConsent";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const App = () => {
   useEffect(() => {

@@ -236,13 +236,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (event, session) => {
         if (session?.user) {
           setSession(session);
-          setUser(session.user);
-          fetchProfile(session.user.id).then((p) => {
-            if (p) {
-              setProfile(p);
-              saveLocalSession(session.user, p, session);
-            }
-          });
+          setUser((prev) => (prev?.id === session.user.id ? prev : session.user));
+          // Defer Supabase query outside the auth lock callback to prevent deadlocks/hangs
+          setTimeout(() => {
+            fetchProfile(session.user.id).then((p) => {
+              if (p) {
+                setProfile((prev) =>
+                  prev &&
+                  prev.id === p.id &&
+                  prev.role === p.role &&
+                  prev.department_id === p.department_id &&
+                  prev.full_name === p.full_name &&
+                  prev.email === p.email
+                    ? prev
+                    : p
+                );
+                saveLocalSession(session.user, p, session);
+              }
+            });
+          }, 0);
         } else if (event === 'SIGNED_OUT') {
           setSession(null);
           setUser(null);
