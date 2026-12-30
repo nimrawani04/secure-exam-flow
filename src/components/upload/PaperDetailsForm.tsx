@@ -58,10 +58,9 @@ export function PaperDetailsForm({
   paperOptionMuted,
 }: PaperDetailsFormProps) {
   return (
-    <div className="space-y-3.5 sm:space-y-4 sm:bg-card sm:rounded-lg sm:border sm:p-5">
-      <div className="space-y-2">
-        <h2 className="text-lg font-semibold sm:text-lg">Paper Details</h2>
-        <div className="h-px bg-border/60 sm:hidden mt-2" />
+    <div className="space-y-4 pb-6 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+      <div className="pb-2 border-b border-[#e8e2da]/70 dark:border-[#1c2d3d]/70">
+        <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">Paper Details</h2>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">

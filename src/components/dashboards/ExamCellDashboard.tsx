@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -858,7 +859,7 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
   const headerCopy = examCellViewCopy[view];
 
   const sessionsSection = (
-    <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-6">
+    <div className="pt-2 space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Exam Sessions</h2>
@@ -1007,7 +1008,7 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
     <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.65fr_1fr]">
         <div className="space-y-4">
-          <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-lg border p-4 sm:p-6 space-y-5">
+          <div className="pt-2 space-y-5">
             <div>
               <h2 className="text-lg sm:text-xl font-semibold">Compose Alert</h2>
               <p className="text-sm text-muted-foreground mt-0.5">
@@ -1123,17 +1124,15 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 pt-2">
-              <Button variant="outline" className="h-10 w-full sm:w-auto sm:self-end" onClick={handlePreview}>
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <Button variant="outline" className="h-9 px-4 rounded-lg border-[#e8e2da] dark:border-[#1c2d3d]" onClick={handlePreview}>
                 Preview
               </Button>
               <Button
-                variant="hero"
-                className="h-10 w-full gap-2 sm:w-auto sm:self-end"
+                className="h-9 px-4 rounded-lg gap-2 bg-[#0d7a6b] hover:bg-[#0b6a5e] text-white border-0"
                 onClick={handleBroadcast}
                 disabled={createNotification.isPending}
               >
-                <Bell className="w-4 h-4" />
                 {createNotification.isPending ? 'Sending...' : 'Send Alert'}
               </Button>
             </div>
@@ -1141,15 +1140,15 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
         </div>
 
         <div className="min-w-0 space-y-3 lg:self-start">
-          <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-lg border p-4 sm:p-5 space-y-4 min-w-0">
+          <div className="pt-2 space-y-4 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <div className="space-y-1">
                 <h3 className="text-lg font-semibold">Recent HOD Alerts</h3>
                 <p className="text-xs text-muted-foreground">Latest alerts you sent.</p>
               </div>
-              <Badge variant="outline" className="text-xs">
-                {hodNotifications.length}
-              </Badge>
+              <span className="text-[12px] font-semibold tabular-nums text-[#64748b] dark:text-[#94a3b8]">
+                {hodNotifications.length} total
+              </span>
             </div>
 
             {notificationsLoading ? (
@@ -1166,38 +1165,44 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
                 ))}
               </div>
             ) : hodNotifications.length > 0 ? (
-              <div className="divide-y border rounded-lg bg-white/70 dark:bg-card/70 backdrop-blur-sm overflow-hidden">
-                {hodNotifications.map((notification) => (
-                  <div key={notification.id} className="flex items-start gap-3 p-3 sm:p-4">
-                    <div className="w-9 h-9 rounded-md bg-accent/10 flex items-center justify-center flex-shrink-0">
-                      <Bell className="w-4 h-4 text-accent" />
-                    </div>
-                    <div className="flex-1 min-w-0 space-y-2">
-                      <div className="flex items-start gap-2 min-w-0">
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{notification.title}</span>
-                        <Badge
-                          variant={notificationTypeVariant[notification.type || 'info'] || 'secondary'}
-                          className="text-[10px] uppercase shrink-0"
+              <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 border-t border-[#e8e2da] dark:border-[#1c2d3d]">
+                {hodNotifications.map((notification) => {
+                  const t = notification.type || 'info';
+                  return (
+                    <div key={notification.id} className="py-3.5 space-y-1">
+                      <div className="flex items-baseline justify-between gap-2 min-w-0">
+                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                          {notification.title.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/^(CRITICAL|URGENT):\s*/i, '').trim()}
+                        </span>
+                        <span
+                          className={cn(
+                            'text-[10.5px] font-semibold uppercase tracking-[0.06em] shrink-0',
+                            t === 'critical'
+                              ? 'text-rose-700 dark:text-rose-400'
+                              : t === 'warning'
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : t === 'success'
+                                  ? 'text-[#065f46] dark:text-[#34d399]'
+                                  : 'text-[#0d7a6b] dark:text-[#2dd4bf]'
+                          )}
                         >
-                          {notification.type || 'info'}
-                        </Badge>
+                          {t}
+                        </span>
                       </div>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-[12px] text-[#475569] dark:text-[#b2c2d3]">
                         {notification.message.length > 120 ? `${notification.message.slice(0, 120)}...` : notification.message}
                       </p>
-                      <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                        <span className="text-[11px] text-muted-foreground">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748b] dark:text-[#94a3b8]">
+                        <span>
                           {notification.created_at
                             ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })
                             : 'Just now'}
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {formatDepartmentTargets(notification.target_departments)}
-                        </span>
+                        <span>{formatDepartmentTargets(notification.target_departments)}</span>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="rounded-lg border border-dashed bg-secondary/10 px-4 py-7 text-center text-muted-foreground flex flex-col items-center gap-3">
@@ -1222,7 +1227,7 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
   const calendarSection = (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
-        <div className="rounded-2xl border bg-white/70 dark:bg-card/70 backdrop-blur-md p-4 sm:p-5 shadow-lg">
+        <div className="pt-2">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-xl font-semibold">Exam Calendar</h2>
             <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
@@ -1304,7 +1309,7 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="rounded-2xl border bg-white/70 dark:bg-card/70 backdrop-blur-md p-5 shadow-lg">
+        <div className="pt-2">
           <h3 className="text-lg font-semibold mb-4">
             {(selectedDate ?? currentMonth)?.toLocaleDateString('en-US', {
               weekday: 'long',
@@ -1425,9 +1430,8 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
   );
 
   const inboxSection = (
-    <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card">
-      <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-xl font-semibold">Approved Papers Inbox</h2>
+    <div className="pt-2">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <Select value={inboxSort} onValueChange={(value) => setInboxSort(value as 'latest' | 'oldest')}>
             <SelectTrigger className="h-9 w-full sm:w-[140px]">
@@ -1438,10 +1442,13 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
               <SelectItem value="oldest">Sort: Oldest</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" className="gap-2 w-full sm:w-auto" onClick={() => navigate('/archive')}>
-            <Archive className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={() => navigate('/archive')}
+            className="text-[12.5px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4 px-2 py-1"
+          >
             View Archive
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -1463,76 +1470,70 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
             <p className="text-sm mt-1">Approved and locked papers will appear here.</p>
           </div>
         ) : (
-          <table className="w-full min-w-[720px]">
+          <table className="w-full min-w-[720px] text-left border-collapse">
             <thead>
-              <tr className="border-b">
-                <th className="px-3 py-2.5 text-left text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">Subject</th>
-                <th className="px-3 py-2.5 text-left text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">Exam Type</th>
-                <th className="px-3 py-2.5 text-left text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">Department</th>
-                <th className="px-3 py-2.5 text-left text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">Exam Date</th>
-                <th className="px-3 py-2.5 text-left text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">HOD Remark</th>
-                <th className="px-3 py-2.5 text-left text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">Status</th>
-                <th className="px-3 py-2.5 text-right text-[13px] font-medium uppercase tracking-[0.04em] text-muted-foreground/80">Actions</th>
+              <tr className="border-b border-[#e8e2da] dark:border-[#1c2d3d] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+                <th className="px-2 py-2.5">Subject</th>
+                <th className="px-2 py-2.5">Exam Type</th>
+                <th className="px-2 py-2.5">Department</th>
+                <th className="px-2 py-2.5">Exam Date</th>
+                <th className="px-2 py-2.5">HOD Remark</th>
+                <th className="px-2 py-2.5">Status</th>
+                <th className="px-2 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
               {sortedInboxExams.map((exam) => {
                 const departmentName = exam.departmentId ? departmentNameMap.get(exam.departmentId) : null;
                 const statusLabel = exam.paperStatus === 'locked' ? 'Locked' : exam.paperStatus === 'review_requested' ? 'Review Requested' : 'Approved';
                 return (
-                  <tr key={exam.id} className="border-b transition-colors hover:bg-muted/20">
-                    <td className="px-3 py-3.5 font-semibold text-foreground">{exam.subjectName}</td>
-                    <td className="px-3 py-3.5 text-muted-foreground/80">
+                  <tr key={exam.id} className="transition-colors hover:bg-[#ede9e2]/40 dark:hover:bg-[#131c27]/50">
+                    <td className="px-2 py-3.5 font-medium text-[#18202e] dark:text-[#f1f5f9]">{exam.subjectName}</td>
+                    <td className="px-2 py-3.5 text-[#475569] dark:text-[#cbd5e1]">
                       {exam.examType.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
                     </td>
-                    <td className="px-3 py-3.5 text-muted-foreground/80">
+                    <td className="px-2 py-3.5 text-[#475569] dark:text-[#cbd5e1]">
                       {departmentName ?? 'Unknown Department'}
                     </td>
-                    <td className="px-3 py-3.5 text-muted-foreground/80">
+                    <td className="px-2 py-3.5 font-mono text-[12px] text-[#64748b] dark:text-[#94a3b8] whitespace-nowrap">
                       {exam.scheduledDate.toLocaleDateString()}
                     </td>
-                    <td className="px-3 py-3.5 min-w-[160px] max-w-[280px]">
+                    <td className="px-2 py-3.5 min-w-[160px] max-w-[260px]">
                       {exam.hodRemark?.trim() ? (
-                        <span className="text-sm text-foreground/80 break-words whitespace-normal" title={exam.hodRemark}>
+                        <span className="text-[12.5px] text-[#475569] dark:text-[#b2c2d3] break-words whitespace-normal" title={exam.hodRemark}>
                           {exam.hodRemark}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground/50 text-sm italic">No remark</span>
+                        <span className="text-[#94a3b8] text-[12px] italic">No remark</span>
                       )}
                     </td>
-                    <td className="px-3 py-3.5">
-                      <Badge
-                        variant={exam.paperStatus === 'review_requested' ? 'warning' : 'success'}
+                    <td className="px-2 py-3.5 whitespace-nowrap">
+                      <span
                         className={
                           exam.paperStatus === 'review_requested'
-                            ? 'border-transparent bg-warning/15 px-2.5 py-1 text-[12px] font-medium text-warning'
-                            : 'border-transparent bg-success/15 px-2.5 py-1 text-[12px] font-medium text-success'
+                            ? 'text-[12px] font-semibold text-amber-700 dark:text-amber-300'
+                            : 'text-[12px] font-semibold text-[#065f46] dark:text-[#34d399]'
                         }
                       >
-                        <Lock className="mr-1 h-3 w-3" />
                         {statusLabel}
-                      </Badge>
+                      </span>
                     </td>
-                    <td className="px-3 py-3.5 text-right">
-                      <div className="flex items-center justify-end gap-3.5">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground/80 hover:text-accent"
+                    <td className="px-2 py-3.5 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          className="text-[12px] font-medium text-[#475569] dark:text-[#cbd5e1] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:underline underline-offset-4"
                           onClick={() => handlePreviewPaper(exam)}
-                          title="Preview paper"
                         >
-                          <FileText className="h-[18px] w-[18px]" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted-foreground/80 hover:text-accent"
+                          Preview
+                        </button>
+                        <button
+                          type="button"
+                          className="text-[12px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4"
                           onClick={() => handleDownloadPaper(exam)}
-                          title="Download paper"
                         >
-                          <Download className="h-[18px] w-[18px]" />
-                        </Button>
+                          Download
+                        </button>
                         {exam.paperStatus === 'review_requested' && exam.paperId && (
                           <ReviewResponseDialog
                             paperId={exam.paperId}
@@ -1566,7 +1567,7 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
   );
 
   const archiveSection = (
-    <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card">
+    <div className="pt-2">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
         <h2 className="text-xl font-semibold">Exam Archive</h2>
         <Badge variant="outline" className="text-xs">Past sessions</Badge>
@@ -1581,75 +1582,57 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
 
 
   return (
+    <HodPageShell
+      eyebrow={`Examination Cell · ${view}`}
+      title={headerCopy.title}
+      description={headerCopy.subtitle}
+    >
     <div className="space-y-8 min-w-0 overflow-x-hidden">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold">{headerCopy.title}</h1>
-        <p className="text-muted-foreground mt-1">
-          {headerCopy.subtitle}
-        </p>
-      </div>
 
       {view === 'overview' && (
         <>
-          <div className="rounded-[12px] border border-border/40 bg-white/70 dark:bg-card/70 backdrop-blur-md shadow-lg">
-            <div className="grid grid-cols-1 sm:grid-cols-2">
-              <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-3.5 sm:border-r sm:px-5 sm:py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 sm:h-10 sm:w-10">
-                    <Calendar className="h-4 w-4 text-accent sm:h-5 sm:w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Upcoming Exams</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Next 7 days</p>
-                  </div>
-                </div>
-                <p className="text-[28px] font-semibold leading-none">{isLoadingExams ? '—' : upcomingExamsCount}</p>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-3.5 sm:border-r-0 sm:px-5 sm:py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-success/10 sm:h-10 sm:w-10">
-                    <FileText className="h-4 w-4 text-success sm:h-5 sm:w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Papers Ready</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Approved & locked</p>
-                  </div>
-                </div>
-                <p className="text-[28px] font-semibold leading-none">{isLoadingExams ? '—' : papersReadyCount}</p>
-              </div>
-              <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-3.5 sm:border-b-0 sm:border-r sm:px-5 sm:py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-warning/10 sm:h-10 sm:w-10">
-                    <Clock className="h-4 w-4 text-warning sm:h-5 sm:w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Pending Papers</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Awaiting HOD approval</p>
-                  </div>
-                </div>
-                <p className="text-[28px] font-semibold leading-none">{isLoadingExams ? '—' : pendingPapersCount}</p>
-              </div>
-              <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary sm:h-10 sm:w-10">
-                    <Archive className="h-4 w-4 text-foreground/70 sm:h-5 sm:w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Archived</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Past exams</p>
-                  </div>
-                </div>
-                <p className="text-[28px] font-semibold leading-none">{isLoadingExams ? '—' : archivedExamsCount}</p>
-              </div>
+          {/* Stat strip — matches HOD dashboard exactly */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-[#e8e2da] dark:border-[#1c2d3d] divide-y lg:divide-y-0 divide-[#e8e2da] dark:divide-[#1c2d3d]">
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 border-r border-[#e8e2da] dark:border-[#1c2d3d]">
+              <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Upcoming Exams
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#0d7a6b] dark:text-[#2dd4bf]">
+                {isLoadingExams ? '—' : upcomingExamsCount}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 lg:border-r lg:border-[#e8e2da] dark:lg:border-[#1c2d3d]">
+              <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Papers Ready
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#065f46] dark:text-[#34d399]">
+                {isLoadingExams ? '—' : papersReadyCount}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 border-r border-[#e8e2da] dark:border-[#1c2d3d]">
+              <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Pending Papers
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#92400e] dark:text-[#fbbf24]">
+                {isLoadingExams ? '—' : pendingPapersCount}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5">
+              <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Archived
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#5b21b6] dark:text-[#a78bfa]">
+                {isLoadingExams ? '—' : archivedExamsCount}
+              </span>
             </div>
           </div>
-          <div className="rounded-2xl border bg-white/70 dark:bg-card/70 backdrop-blur-md p-5 shadow-lg">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-semibold">Latest Papers</h3>
-              <div className="flex items-center gap-2">
+
+          <section>
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+              <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">Latest Papers</h3>
+              <div className="flex items-center gap-3">
                 <Select value={latestPapersSort} onValueChange={(value) => setLatestPapersSort(value as 'latest' | 'oldest')}>
-                  <SelectTrigger className="h-8 w-[132px] text-xs">
+                  <SelectTrigger className="h-8 w-[132px] text-xs rounded-lg border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1657,44 +1640,52 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
                     <SelectItem value="oldest">Oldest first</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs" onClick={() => navigate('/inbox')}>
+                <button
+                  type="button"
+                  className="text-[12.5px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4"
+                  onClick={() => navigate('/inbox')}
+                >
                   Show all
-                </Button>
+                </button>
               </div>
             </div>
             {latestInboxExams.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">
+              <p className="py-8 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
                 No new papers in inbox yet.
               </p>
             ) : (
-              <div className="mt-3 space-y-3">
+              <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
                 {latestInboxExams.map((exam) => {
                   const departmentName = exam.departmentId ? departmentNameMap.get(exam.departmentId) : null;
                   return (
-                    <div key={exam.id} className="rounded-xl border border-border/60 bg-white/70 dark:bg-secondary/20 backdrop-blur-sm px-3.5 py-3 shadow-sm">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-medium leading-tight">
+                    <div key={exam.id} className="py-3.5 transition-colors hover:bg-[#ede9e2]/35 dark:hover:bg-[#131c27]/45 px-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[14px] font-medium text-[#18202e] dark:text-[#f1f5f9] leading-tight">
                             {exam.subjectName}
-                            {exam.subjectCode ? ` (${exam.subjectCode})` : ''}
+                            {exam.subjectCode ? (
+                              <span className="font-mono text-[12px] font-normal text-[#64748b] dark:text-[#94a3b8] ml-1.5">
+                                {exam.subjectCode}
+                              </span>
+                            ) : null}
                           </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {(departmentName ?? 'Unknown Department')} • {exam.examType.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
+                          <p className="mt-1 text-[12.5px] text-[#64748b] dark:text-[#b2c2d3]">
+                            {(departmentName ?? 'Unknown Department')} · {exam.examType.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
                           </p>
-                          <p className="mt-1 text-xs text-muted-foreground">
+                          <p className="mt-0.5 text-[12px] text-[#64748b] dark:text-[#94a3b8]">
                             HOD Remark: {exam.hodRemark?.trim() ? exam.hodRemark : 'No remark'}
                           </p>
                         </div>
-                        <Badge variant="success" className="text-[10px]">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#065f46] dark:text-[#34d399] shrink-0">
                           {exam.paperStatus === 'locked' ? 'Locked' : 'Approved'}
-                        </Badge>
+                        </span>
                       </div>
                     </div>
                   );
                 })}
               </div>
             )}
-          </div>
+          </section>
         </>
       )}
 
@@ -1724,6 +1715,7 @@ export function ExamCellDashboard({ view = 'overview' }: { view?: ExamCellView }
         </DialogContent>
       </Dialog>
     </div>
+    </HodPageShell>
   );
 }
 
@@ -1845,7 +1837,7 @@ function SessionCard({
   };
 
   return (
-    <div className="rounded-2xl border bg-white/70 dark:bg-secondary/30 backdrop-blur-md p-5 space-y-4 shadow-sm">
+    <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] py-5 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">

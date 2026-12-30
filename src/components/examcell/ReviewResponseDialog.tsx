@@ -75,7 +75,7 @@ export function ReviewResponseDialog({
       // Notify HOD
       await supabase.from('notifications').insert({
         created_by: user.id,
-        title: '✅ Paper Approved by Exam Cell',
+        title: 'Paper Approved by Exam Cell',
         message: `The paper for "${subjectName}" (${examTypeLabel}) has been reviewed and approved by the Exam Cell.`,
         target_roles: ['hod'],
         target_departments: [departmentId],
@@ -123,7 +123,7 @@ export function ReviewResponseDialog({
       // Notify HOD
       await supabase.from('notifications').insert({
         created_by: user.id,
-        title: '📝 Exam Cell Feedback on Paper',
+        title: 'Exam Cell Feedback on Paper',
         message: `The Exam Cell has reviewed "${subjectName}" (${examTypeLabel}) and provided feedback: ${feedback.trim()}`,
         target_roles: ['hod'],
         target_departments: [departmentId],

@@ -25,6 +25,7 @@ import HODSubjects from "./pages/HODSubjects";
 import { applyStoredAccent, applyInitialTheme } from "./lib/theme";
 import { DeepLinkHandler } from "./components/DeepLinkHandler";
 import { CookieConsent } from "./components/CookieConsent";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,6 +44,7 @@ const App = () => {
   }, []);
 
   return (
+    <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider>
@@ -69,7 +71,7 @@ const App = () => {
               <Route path="/approved" element={<ApprovedPapers />} />
               <Route path="/teacher/calendar" element={<TeacherCalendar />} />
               <Route path="/calendar" element={<TeacherCalendar />} />
-              
+
               <Route path="/hod/panels" element={<ExaminerPanels />} />
               <Route path="/hod/subjects" element={<HODSubjects />} />
               <Route path="/exam-cell/panels" element={<ExaminerPanels />} />
@@ -92,6 +94,7 @@ const App = () => {
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   );
 };
 

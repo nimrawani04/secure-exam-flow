@@ -1,17 +1,14 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { PaperCard } from '@/components/dashboard/PaperCard';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { DeadlineTimer } from '@/components/dashboard/DeadlineTimer';
-import { Button } from '@/components/ui/button';
 import { useTeacherPapers } from '@/hooks/useTeacherPapers';
 import { EXAM_TYPE_LABELS } from '@/types';
-import type { ExamPaper } from '@/types';
-import {
-  FileText,
-  Upload,
-  Clock,
-  Plus,
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+}
 
 export function TeacherDashboard() {
   const { profile } = useAuth();
@@ -19,7 +16,7 @@ export function TeacherDashboard() {
 
   const stats = {
     total: papers.length,
-    pending: papers.filter(p => p.status === 'pending_review').length,
+    pending: papers.filter((p) => p.status === 'pending_review').length,
   };
 
   const firstName = profile?.full_name?.split(' ')[0] || 'Teacher';
@@ -32,165 +29,177 @@ export function TeacherDashboard() {
     .filter((item) => item.deadline.getTime() > now.getTime())
     .sort((a, b) => a.deadline.getTime() - b.deadline.getTime())[0];
 
-  const displayPapers: ExamPaper[] = papers.map((paper) => ({
-    id: paper.id,
-    subjectId: paper.subjectId,
-    subjectName: paper.subjectName,
-    subjectCode: paper.subjectCode,
-    examType: paper.examType,
-    setName: paper.setName,
-    status: paper.status,
-    uploadedBy: paper.uploadedBy,
-    uploadedAt: paper.uploadedAt,
-    deadline: paper.deadline,
-    department: paper.department,
-    version: paper.version,
-    feedback: paper.feedback ?? undefined,
-    approvedAt: paper.approvedAt ?? undefined,
-  }));
-
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold">
-            Teacher Dashboard
-            <span className="block text-base font-normal text-muted-foreground mt-1">
-              Welcome back, {firstName}
-            </span>
-          </h1>
-          <p className="text-muted-foreground mt-2">
-            Manage your exam papers and track submission status
-          </p>
-        </div>
-        <Link to="/upload">
-          <Button variant="hero" size="lg" className="gap-2 w-full sm:w-auto">
-            <Plus className="w-5 h-5" />
+    <HodPageShell
+      eyebrow={`Good ${greeting()}, ${firstName}`}
+      title={
+        <>
+          Teacher <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Dashboard</em>
+        </>
+      }
+      description="Manage your exam papers and track submission status."
+      actions={
+        <div className="flex items-center gap-5 shrink-0">
+          <Link
+            to="/upload"
+            className="text-[13px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4 transition-colors"
+          >
             Upload Paper
-          </Button>
-        </Link>
-      </div>
-
-      {/* Stats Bar */}
-      <div className="rounded-[12px] border border-border/40 bg-white/70 dark:bg-card/70 backdrop-blur-md shadow-lg">
-        <div className="flex flex-col divide-y divide-border/40 sm:flex-row sm:divide-y-0 sm:divide-x">
-          <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:flex-1 sm:p-5">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-accent/10 flex items-center justify-center sm:h-10 sm:w-10">
-                <FileText className="h-4 w-4 text-accent sm:h-5 sm:w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-foreground">Total Submissions</p>
-                <p className="text-xs text-muted-foreground mt-1">This semester</p>
-              </div>
-            </div>
-            <p className="text-[28px] font-semibold leading-none">{stats.total}</p>
+          </Link>
+          <span className="h-3.5 w-px bg-[#d6cfc5] dark:bg-[#243447]" aria-hidden="true" />
+          <Link
+            to="/submissions"
+            className="text-[13px] font-medium text-[#18202e] dark:text-[#e2eaf4] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] hover:underline underline-offset-4 transition-colors"
+          >
+            My Submissions
+          </Link>
+        </div>
+      }
+    >
+      <div className="space-y-8">
+        {/* Stat strip — matches HOD dashboard exactly */}
+        <div className="grid grid-cols-2 border-y border-[#e8e2da] dark:border-[#1c2d3d]">
+          <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 border-r border-[#e8e2da] dark:border-[#1c2d3d]">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+              Total Submissions
+            </span>
+            <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#0d7a6b] dark:text-[#2dd4bf]">
+              {stats.total}
+            </span>
           </div>
-          <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:flex-1 sm:p-5">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-lg bg-warning/10 flex items-center justify-center sm:h-10 sm:w-10">
-                <Clock className="h-4 w-4 text-warning sm:h-5 sm:w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-foreground">Pending Review</p>
-              </div>
-            </div>
-            <p className="text-[28px] font-semibold leading-none">{stats.pending}</p>
+          <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+              Pending Review
+            </span>
+            <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#92400e] dark:text-[#fbbf24]">
+              {stats.pending}
+            </span>
           </div>
         </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="grid lg:grid-cols-3 gap-8">
-        {/* Papers List */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h2 className="text-xl font-semibold">Recent Submissions</h2>
-            <Link to="/submissions" className="text-sm text-accent hover:underline">
-              View all
-            </Link>
-          </div>
-
-          {isLoading ? (
-            <div className="rounded-xl border border-border/60 p-6 text-sm text-muted-foreground">
-              Loading your submissions...
-            </div>
-          ) : error ? (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">
-              {error}
-            </div>
-          ) : papers.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border/70 p-8 text-center">
-              <p className="text-lg font-medium">No submissions yet</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Upload your first paper to start the review process.
-              </p>
-              <Link to="/upload" className="inline-block mt-4">
-                <Button variant="hero" size="lg" className="gap-2">
-                  <Plus className="w-5 h-5" />
-                  Upload Paper
-                </Button>
+        {/* Two-column content — flat hairline layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8 items-start">
+          {/* Recent Submissions */}
+          <section className="min-w-0">
+            <div className="pb-2.5 border-b border-[#e8e2da] dark:border-[#1c2d3d] flex items-baseline justify-between gap-3">
+              <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                Recent submissions
+              </h2>
+              <Link
+                to="/submissions"
+                className="text-[12.5px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4"
+              >
+                View all
               </Link>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {displayPapers.map((paper) => (
-                <PaperCard key={paper.id} paper={paper} hideStatus hideFeedback />
-              ))}
-            </div>
-          )}
-        </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Upcoming Deadline */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Next Deadline</h3>
-            {upcoming ? (
-              <DeadlineTimer deadline={upcoming.deadline} label={upcoming.label} />
+            {isLoading ? (
+              <div className="py-10 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+                Loading your submissions…
+              </div>
+            ) : error ? (
+              <div className="py-8 text-[13px] text-rose-700 dark:text-rose-400">
+                {error}
+              </div>
+            ) : papers.length === 0 ? (
+              <div className="py-12 text-center border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                <p className="text-[14px] font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                  No submissions yet
+                </p>
+                <p className="mt-1 text-[12.5px] text-[#64748b] dark:text-[#94a3b8]">
+                  Upload your first paper to start the review process.
+                </p>
+                <Link
+                  to="/upload"
+                  className="inline-block mt-3 text-[13px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4"
+                >
+                  Upload Paper
+                </Link>
+              </div>
             ) : (
-              <div className="rounded-xl border border-border/60 p-6 text-sm text-muted-foreground">
-                No upcoming deadlines yet.
+              <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
+                {papers.map((paper) => (
+                  <div
+                    key={paper.id}
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors hover:bg-[#ede9e2]/35 dark:hover:bg-[#131c27]/45 px-1"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-medium text-[#18202e] dark:text-[#f1f5f9] truncate">
+                        {paper.subjectName}{' '}
+                        <span className="font-mono text-[12px] font-normal text-[#64748b] dark:text-[#94a3b8]">
+                          {paper.subjectCode}
+                        </span>
+                      </p>
+                      <p className="text-[12px] text-[#64748b] dark:text-[#b2c2d3] mt-0.5">
+                        {EXAM_TYPE_LABELS[paper.examType] || paper.examType} · Set {paper.setName} · v{paper.version}
+                      </p>
+                    </div>
+                    <span className="text-[12px] font-mono text-[#64748b] dark:text-[#94a3b8] shrink-0">
+                      {paper.uploadedAt.toLocaleDateString('en-GB', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Quick Actions */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Quick Actions</h3>
-            <div className="space-y-3">
-              <Link to="/upload" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3 h-12">
-                  <Upload className="w-5 h-5 text-accent" />
-                  Upload New Paper
-                </Button>
-              </Link>
-              <Link to="/submissions" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3 h-12">
-                  <FileText className="w-5 h-5 text-accent" />
-                  View All Submissions
-                </Button>
-              </Link>
-              <Link to="/subjects" className="block">
-                <Button variant="outline" className="w-full justify-start gap-3 h-12">
-                  <Clock className="w-5 h-5 text-accent" />
-                  Check Deadlines
-                </Button>
-              </Link>
-            </div>
-          </div>
+          {/* Side Column — flat sections */}
+          <aside className="space-y-8">
+            <section>
+              <div className="pb-2.5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                  Next deadline
+                </h3>
+              </div>
+              <div className="pt-3">
+                {upcoming ? (
+                  <DeadlineTimer deadline={upcoming.deadline} label={upcoming.label} />
+                ) : (
+                  <p className="text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+                    No upcoming deadlines yet.
+                  </p>
+                )}
+              </div>
+            </section>
 
-          {/* Tips */}
-          <div className="p-4 rounded-xl bg-accent/10 border border-accent/20 backdrop-blur-sm">
-            <h4 className="font-semibold text-accent mb-2">Pro Tip</h4>
-            <p className="text-sm text-muted-foreground">
-              Upload either a Single paper or two papers as Paper 1 and Paper 2.
-              Only PDFs are accepted to ensure document integrity.
+            <section>
+              <div className="pb-2.5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                  Quick actions
+                </h3>
+              </div>
+              <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
+                <Link
+                  to="/upload"
+                  className="block py-2.5 font-medium text-[#18202e] dark:text-[#e2eaf4] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] transition-colors"
+                >
+                  Upload new paper
+                </Link>
+                <Link
+                  to="/submissions"
+                  className="block py-2.5 font-medium text-[#18202e] dark:text-[#e2eaf4] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] transition-colors"
+                >
+                  View all submissions
+                </Link>
+                <Link
+                  to="/subjects"
+                  className="block py-2.5 font-medium text-[#18202e] dark:text-[#e2eaf4] hover:text-[#0d7a6b] dark:hover:text-[#2dd4bf] transition-colors"
+                >
+                  Assigned subjects
+                </Link>
+              </div>
+            </section>
+
+            <p className="text-[12px] leading-relaxed text-[#64748b] dark:text-[#94a3b8] border-l-2 border-[#0d7a6b]/40 dark:border-[#2dd4bf]/40 pl-3">
+              Upload either a Single paper or two papers as Paper 1 and Paper 2. Only PDFs are accepted.
             </p>
-          </div>
+          </aside>
         </div>
       </div>
-    </div>
+    </HodPageShell>
   );
 }

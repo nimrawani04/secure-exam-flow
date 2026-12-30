@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { useTeacherSubjects } from '@/hooks/useTeacherSubjects';
-import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { BookOpen, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 type SortOrder = 'asc' | 'desc';
 
@@ -38,43 +38,52 @@ export default function Subjects() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 md:space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold">Assigned Subjects</h1>
-          <p className="text-muted-foreground mt-1">
-            Review the subjects currently assigned to you.
-          </p>
-        </div>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : error ? (
-          <div className="rounded-xl border bg-card p-6">
-            <p className="text-sm font-medium text-destructive">Failed to load subjects</p>
-            <p className="text-sm text-muted-foreground mt-1">{error}</p>
-          </div>
-        ) : subjects.length === 0 ? (
-          <div className="rounded-xl border bg-card p-10 text-center">
-            <BookOpen className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-lg font-medium">No subjects assigned</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Contact your HOD if you should have subjects assigned.
-            </p>
-          </div>
-        ) : (
+      <HodPageShell
+        eyebrow="Teacher · Subjects"
+        title={
           <>
-            <div className="space-y-3">
-              <div className="md:hidden mt-1 space-y-2">
-                <div className="grid grid-cols-2 gap-3">
+            Assigned <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Subjects</em>
+          </>
+        }
+        description="Review the subjects currently assigned to you."
+      >
+        <div className="space-y-6">
+          {isLoading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#0d7a6b] dark:text-[#2dd4bf]" />
+              Loading subjects…
+            </div>
+          ) : error ? (
+            <div className="border-l-2 border-rose-500 pl-4 py-2">
+              <p className="text-[13.5px] font-semibold text-rose-700 dark:text-rose-400">
+                Failed to load subjects
+              </p>
+              <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">{error}</p>
+            </div>
+          ) : subjects.length === 0 ? (
+            <div className="border-y border-[#e8e2da] dark:border-[#1c2d3d] py-14 text-center">
+              <p className="text-[14px] font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                No subjects assigned
+              </p>
+              <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-1">
+                Contact your HOD if you should have subjects assigned.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                <span className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] tabular-nums">
+                  {filteredAndSortedSubjects.length} subject
+                  {filteredAndSortedSubjects.length === 1 ? '' : 's'}
+                </span>
+                <div className="flex items-center gap-2.5">
                   <Select
                     value={selectedSemester === 'all' ? 'all' : String(selectedSemester)}
                     onValueChange={(value) =>
                       setSelectedSemester(value === 'all' ? 'all' : Number(value))
                     }
                   >
-                    <SelectTrigger>
+                    <SelectTrigger className="h-9 w-40 rounded-lg border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[12.5px]">
                       <SelectValue placeholder="Semester" />
                     </SelectTrigger>
                     <SelectContent>
@@ -91,104 +100,61 @@ export default function Subjects() {
                     value={sortOrder}
                     onValueChange={(value) => setSortOrder(value as SortOrder)}
                   >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Sort" />
+                    <SelectTrigger className="h-9 w-44 rounded-lg border-[#e8e2da] dark:border-[#1c2d3d] bg-white dark:bg-[#101820] text-[12.5px]">
+                      <SelectValue placeholder="Sort order" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="desc">Newest First</SelectItem>
-                      <SelectItem value="asc">Oldest First</SelectItem>
+                      <SelectItem value="desc">Semester Descending</SelectItem>
+                      <SelectItem value="asc">Semester Ascending</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Showing {filteredAndSortedSubjects.length} subjects
-                </p>
               </div>
 
-              <div className="hidden md:flex items-center gap-3">
-                <Select
-                  value={selectedSemester === 'all' ? 'all' : String(selectedSemester)}
-                  onValueChange={(value) =>
-                    setSelectedSemester(value === 'all' ? 'all' : Number(value))
-                  }
-                >
-                  <SelectTrigger className="w-[190px]">
-                    <SelectValue placeholder="Filter by semester" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Semesters</SelectItem>
-                    {SEMESTER_OPTIONS.map((semester) => (
-                      <SelectItem key={semester} value={String(semester)}>
-                        Semester {semester}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                <Select
-                  value={sortOrder}
-                  onValueChange={(value) => setSortOrder(value as SortOrder)}
-                >
-                  <SelectTrigger className="w-[190px]">
-                    <SelectValue placeholder="Sort order" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="desc">Semester Descending</SelectItem>
-                    <SelectItem value="asc">Semester Ascending</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {filteredAndSortedSubjects.length === 0 ? (
-              <div className="rounded-xl border bg-card p-8 text-center">
-                <p className="text-sm font-medium">No subjects found</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Try changing the semester filter.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="md:hidden divide-y divide-border/60">
-                  {filteredAndSortedSubjects.map((subject) => (
-                    <div
-                      key={subject.id}
-                      className="py-4 transition-colors active:bg-muted/20"
-                    >
-                      <h3 className="text-base font-semibold leading-tight">{subject.name}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {subject.code}
-                        <span className="mx-2">&bull;</span>
-                        Semester {subject.semester}
-                      </p>
-                    </div>
-                  ))}
+              {filteredAndSortedSubjects.length === 0 ? (
+                <div className="py-12 text-center">
+                  <p className="text-[13.5px] font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                    No subjects found
+                  </p>
+                  <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-1">
+                    Try changing the semester filter.
+                  </p>
                 </div>
-
-                <div className="hidden gap-4 md:grid md:grid-cols-2">
-                  {filteredAndSortedSubjects.map((subject) => (
-                    <div
-                      key={subject.id}
-                      className="rounded-lg sm:rounded-xl border border-border/60 bg-card px-5 py-4 shadow-[0_1px_4px_rgba(15,23,42,0.04)] transition-all duration-200 hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)] hover:border-accent/30"
-                    >
-                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="space-y-1">
-                          <h3 className="text-[17px] font-semibold">{subject.name}</h3>
-                          <p className="text-[13px] text-muted-foreground">{subject.code}</p>
-                        </div>
-                        <Badge className="w-fit rounded-full bg-accent/10 px-3 py-1 text-[12px] font-medium text-accent">
-                          Semester {subject.semester}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[#e8e2da] dark:border-[#1c2d3d] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+                        <th className="py-2.5 pr-4">Subject</th>
+                        <th className="py-2.5 px-4">Code</th>
+                        <th className="py-2.5 pl-4 text-right">Semester</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
+                      {filteredAndSortedSubjects.map((subject) => (
+                        <tr
+                          key={subject.id}
+                          className="transition-colors hover:bg-[#ede9e2]/45 dark:hover:bg-[#131c27]/60"
+                        >
+                          <td className="py-3.5 pr-4 font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                            {subject.name}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-[12px] text-[#64748b] dark:text-[#94a3b8]">
+                            {subject.code}
+                          </td>
+                          <td className="py-3.5 pl-4 text-right font-medium text-[#0d7a6b] dark:text-[#2dd4bf]">
+                            Semester {subject.semester}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-              </>
-            )}
-          </>
-        )}
-      </div>
+              )}
+            </>
+          )}
+        </div>
+      </HodPageShell>
     </DashboardLayout>
   );
 }
-

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface DeadlineTimerProps {
@@ -40,54 +39,59 @@ export function DeadlineTimer({ deadline, label = 'Deadline' }: DeadlineTimerPro
 
   if (timeLeft.expired) {
     return (
-      <div className="rounded-lg border border-destructive/30 bg-destructive/5 backdrop-blur-sm p-5">
-        <div className="flex items-center gap-2 text-destructive">
-          <Clock className="h-4 w-4" />
-          <span className="text-sm font-semibold">Deadline Passed</span>
-        </div>
+      <div className="border-y border-rose-300/60 dark:border-rose-500/30 py-3">
+        <span className="text-[13px] font-semibold text-rose-700 dark:text-rose-400">
+          Deadline Passed
+        </span>
       </div>
     );
   }
 
   return (
-    <div className={cn(
-      'rounded-lg border p-5 transition-colors backdrop-blur-sm',
-      isUrgent ? 'border-destructive/30 bg-destructive/5' :
-      isWarning ? 'border-warning/30 bg-warning/5' :
-      'border-accent/20 bg-accent/5'
-    )}>
-      <div className="flex items-center gap-2 mb-3">
-        <Clock className={cn(
-          'h-4 w-4',
-          isUrgent ? 'text-destructive' : isWarning ? 'text-warning' : 'text-accent'
-        )} />
-        <span className={cn(
-          'font-medium text-sm',
-          isUrgent ? 'text-destructive' : isWarning ? 'text-warning' : 'text-accent'
-        )}>
+    <section className="space-y-2.5">
+      <div className="pb-2 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+        <span
+          className={cn(
+            'text-[14px] font-semibold',
+            isUrgent
+              ? 'text-rose-700 dark:text-rose-400'
+              : isWarning
+                ? 'text-amber-700 dark:text-amber-300'
+                : 'text-[#18202e] dark:text-[#f1f5f9]'
+          )}
+        >
           {label}
         </span>
       </div>
-      <div className="grid grid-cols-4 gap-2 text-center">
+
+      <div className="grid grid-cols-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-3 text-center">
         {[
           { value: timeLeft.days, label: 'Days' },
           { value: timeLeft.hours, label: 'Hours' },
           { value: timeLeft.minutes, label: 'Mins' },
           { value: timeLeft.seconds, label: 'Secs' },
         ].map((item) => (
-          <div key={item.label} className="bg-background/60 rounded-md p-2">
-            <div className={cn(
-              'text-2xl font-semibold tabular-nums',
-              isUrgent ? 'text-destructive' :
-              isWarning ? 'text-warning' :
-              item.label === 'Days' ? 'text-accent' : 'text-foreground'
-            )}>
+          <div key={item.label} className="space-y-0.5">
+            <div
+              className={cn(
+                'font-sans text-[24px] font-semibold leading-tight tabular-nums',
+                isUrgent
+                  ? 'text-rose-700 dark:text-rose-400'
+                  : isWarning
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : item.label === 'Days'
+                      ? 'text-[#0d7a6b] dark:text-[#2dd4bf]'
+                      : 'text-[#18202e] dark:text-[#f1f5f9]'
+              )}
+            >
               {String(item.value).padStart(2, '0')}
             </div>
-            <div className="text-xs text-muted-foreground">{item.label}</div>
+            <div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+              {item.label}
+            </div>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

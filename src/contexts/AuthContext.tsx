@@ -243,11 +243,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               if (p) {
                 setProfile((prev) =>
                   prev &&
-                  prev.id === p.id &&
-                  prev.role === p.role &&
-                  prev.department_id === p.department_id &&
-                  prev.full_name === p.full_name &&
-                  prev.email === p.email
+                    prev.id === p.id &&
+                    prev.role === p.role &&
+                    prev.department_id === p.department_id &&
+                    prev.full_name === p.full_name &&
+                    prev.email === p.email
                     ? prev
                     : p
                 );

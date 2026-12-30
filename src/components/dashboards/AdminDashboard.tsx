@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { useAdminStats } from '@/hooks/useAdminStats';
 import { useAdminUsers, AdminUser } from '@/hooks/useAdminUsers';
 import { useCreateUser, useUpdateUser, useDeleteUser } from '@/hooks/useAdminUserActions';
@@ -80,6 +81,8 @@ const statusLabels: Record<string, string> = {
   pending_review: 'Pending Review',
   approved: 'Approved',
   rejected: 'Rejected',
+  resubmission_requested: 'Resubmission Requested',
+  review_requested: 'Review Requested',
   locked: 'Locked',
 };
 
@@ -514,69 +517,52 @@ export function AdminDashboard() {
   }
 
   return (
+    <HodPageShell
+      eyebrow={`Admin · ${activeTab === 'overview' ? 'Overview' : activeTab}`}
+      title={
+        <>
+          Admin <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Dashboard</em>
+        </>
+      }
+      description="System configuration, user management, and security monitoring."
+    >
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground mt-1">
-          System configuration, user management & security monitoring
-        </p>
-      </div>
-
       {activeTab === 'overview' && (
-        <div className="rounded-[12px] border border-border/40 bg-white/70 dark:bg-card/70 backdrop-blur-md shadow-lg">
-          <div className="grid grid-cols-1 sm:grid-cols-2">
-            <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-3.5 sm:border-r sm:px-5 sm:py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 sm:h-10 sm:w-10">
-                  <Users className="h-4 w-4 text-accent sm:h-5 sm:w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">Total Users</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Registered accounts</p>
-                </div>
-              </div>
-              <p className="text-[28px] font-semibold leading-none">{stats?.totalUsers || 0}</p>
-            </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-[#e8e2da] dark:border-[#1c2d3d] divide-y lg:divide-y-0 divide-[#e8e2da] dark:divide-[#1c2d3d]">
+          <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 border-r border-[#e8e2da] dark:border-[#1c2d3d]">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+              Total Users
+            </span>
+            <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#0d7a6b] dark:text-[#2dd4bf]">
+              {stats?.totalUsers || 0}
+            </span>
+          </div>
 
-            <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-3.5 sm:px-5 sm:py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary sm:h-10 sm:w-10">
-                  <Building className="h-4 w-4 text-foreground/70 sm:h-5 sm:w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">Departments</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Active departments</p>
-                </div>
-              </div>
-              <p className="text-[28px] font-semibold leading-none">{stats?.totalDepartments || 0}</p>
-            </div>
+          <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 lg:border-r lg:border-[#e8e2da] dark:lg:border-[#1c2d3d]">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+              Departments
+            </span>
+            <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#18202e] dark:text-[#f1f5f9]">
+              {stats?.totalDepartments || 0}
+            </span>
+          </div>
 
-            <div className="flex items-center justify-between gap-3 border-b border-border/40 px-4 py-3.5 sm:border-b-0 sm:border-r sm:px-5 sm:py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary sm:h-10 sm:w-10">
-                  <BookOpen className="h-4 w-4 text-foreground/70 sm:h-5 sm:w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">Subjects</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Configured subjects</p>
-                </div>
-              </div>
-              <p className="text-[28px] font-semibold leading-none">{stats?.totalSubjects || 0}</p>
-            </div>
+          <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 border-r border-[#e8e2da] dark:border-[#1c2d3d]">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+              Subjects
+            </span>
+            <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#5b21b6] dark:text-[#a78bfa]">
+              {stats?.totalSubjects || 0}
+            </span>
+          </div>
 
-            <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-success/10 sm:h-10 sm:w-10">
-                  <FileText className="h-4 w-4 text-success sm:h-5 sm:w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">Exam Papers</p>
-                  <p className="mt-1 text-xs text-muted-foreground">Total submissions</p>
-                </div>
-              </div>
-              <p className="text-[28px] font-semibold leading-none">{stats?.totalPapers || 0}</p>
-            </div>
+          <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5">
+            <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+              Exam Papers
+            </span>
+            <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#065f46] dark:text-[#34d399]">
+              {stats?.totalPapers || 0}
+            </span>
           </div>
         </div>
       )}
@@ -586,7 +572,7 @@ export function AdminDashboard() {
 
         {/* Users Tab */}
         <TabsContent value="users">
-          <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-6">
+          <div className="pt-2 space-y-6">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <h2 className="text-xl font-semibold">User Management</h2>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -728,7 +714,7 @@ export function AdminDashboard() {
 
         {/* Departments Tab */}
         <TabsContent value="departments">
-          <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-6">
+          <div className="pt-2 space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-xl font-semibold">Department Management</h2>
               <Dialog>
@@ -1165,7 +1151,7 @@ export function AdminDashboard() {
 
         {/* Audit Logs Tab */}
         <TabsContent value="audit">
-          <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-6">
+          <div className="pt-2 space-y-6">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-semibold">Recent Audit Logs</h2>
@@ -1228,7 +1214,7 @@ export function AdminDashboard() {
         {/* Broadcasts Tab */}
         <TabsContent value="broadcast">
           <div className="flex flex-col lg:flex-row gap-6">
-            <div className="w-full lg:flex-1 bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-4 sm:p-6 shadow-card space-y-6">
+            <div className="w-full lg:flex-1 pt-2 space-y-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-semibold tracking-tight">Compose Alert</h2>
@@ -1286,12 +1272,12 @@ export function AdminDashboard() {
                   <Label>Target Roles</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {broadcastRoleOptions.map((option) => (
-                      <label key={option.value} className="flex items-center gap-2.5 rounded-lg border bg-white/60 dark:bg-secondary/20 backdrop-blur-sm px-3 py-3">
+                      <label key={option.value} className="flex items-center gap-2.5 py-2 cursor-pointer text-[#18202e] dark:text-[#e2eaf4]">
                         <Checkbox
                           checked={broadcastRoles.includes(option.value)}
                           onCheckedChange={(checked) => handleRoleToggle(option.value, checked)}
                         />
-                        <p className="text-sm font-medium">{roleLabels[option.value]}</p>
+                        <p className="text-[13px] font-medium">{roleLabels[option.value]}</p>
                       </label>
                     ))}
                   </div>
@@ -1314,13 +1300,13 @@ export function AdminDashboard() {
                   ) : departments && departments.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {departments.map((dept) => (
-                        <label key={dept.id} className="flex items-center gap-2.5 rounded-lg border bg-white/60 dark:bg-secondary/20 backdrop-blur-sm px-3 py-3">
+                        <label key={dept.id} className="flex items-center gap-2.5 py-2 cursor-pointer text-[#18202e] dark:text-[#e2eaf4]">
                           <Checkbox
                             checked={broadcastDepartments.includes(dept.id)}
                             onCheckedChange={(checked) => handleDepartmentToggle(dept.id, checked)}
                           />
-                          <p className="text-sm font-medium">{dept.name}</p>
-                          <span className="text-[10px] text-muted-foreground">({dept.code})</span>
+                          <p className="text-[13px] font-medium">{dept.name}</p>
+                          <span className="text-[11px] font-mono text-[#64748b] dark:text-[#94a3b8]">({dept.code})</span>
                         </label>
                       ))}
                     </div>
@@ -1332,7 +1318,7 @@ export function AdminDashboard() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border bg-accent/5 backdrop-blur-sm p-3 space-y-2">
+                <div className="border-t border-[#e8e2da] dark:border-[#1c2d3d] pt-3 space-y-2">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">Target Summary</p>
                   <div className="text-sm space-y-2">
                     {broadcastRoles.length === 0 ? (
@@ -1385,7 +1371,7 @@ export function AdminDashboard() {
               </div>
             </div>
 
-            <div className="w-full lg:flex-1 bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-4 sm:p-6 shadow-card space-y-4">
+            <div className="w-full lg:flex-1 pt-2 space-y-4">
               <div className="space-y-3">
                 <h2 className="text-xl font-semibold">Recent Broadcasts</h2>
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -1418,54 +1404,50 @@ export function AdminDashboard() {
               </div>
 
               {filteredRecentNotifications.length > 0 ? (
-                <div className="space-y-3">
+                <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 border-t border-[#e8e2da] dark:border-[#1c2d3d]">
                   {filteredRecentNotifications.map((notification) => (
-                    <div
-                      key={notification.id}
-                      className={cn(
-                        'rounded-lg border bg-white/70 dark:bg-card/70 backdrop-blur-md p-3.5 border-l-4 shadow-sm',
-                        notification.type === 'critical'
-                          ? 'border-l-destructive'
-                          : notification.type === 'warning'
-                            ? 'border-l-warning'
-                            : notification.type === 'success'
-                              ? 'border-l-success'
-                              : 'border-l-accent'
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 space-y-1">
-                          <p className="text-sm font-medium truncate">{notification.title}</p>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <Badge variant={notificationTypeVariant[notification.type || 'info'] || 'secondary'} className="text-[10px] uppercase">
-                              {notification.type || 'info'}
-                            </Badge>
-                            <span>
-                              {notification.created_at
-                                ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })
-                                : 'Just now'}
-                            </span>
-                          </div>
+                    <div key={notification.id} className="py-3.5 space-y-1.5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
+                          <p className="text-[14px] font-medium text-[#18202e] dark:text-[#f1f5f9] truncate">
+                            {notification.title}
+                          </p>
+                          <span
+                            className={cn(
+                              'text-[10.5px] font-semibold uppercase tracking-[0.06em]',
+                              notification.type === 'critical'
+                                ? 'text-rose-700 dark:text-rose-400'
+                                : notification.type === 'warning'
+                                  ? 'text-amber-700 dark:text-amber-300'
+                                  : notification.type === 'success'
+                                    ? 'text-[#065f46] dark:text-[#34d399]'
+                                    : 'text-[#0d7a6b] dark:text-[#2dd4bf]'
+                            )}
+                          >
+                            {notification.type || 'info'}
+                          </span>
                         </div>
-                        <Bell className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                        <span className="text-[11.5px] text-[#64748b] dark:text-[#94a3b8] shrink-0">
+                          {notification.created_at
+                            ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })
+                            : 'Just now'}
+                        </span>
                       </div>
-                      <div className="mt-2 text-xs text-muted-foreground space-y-1">
-                        <p>
-                          Target: {notification.target_roles.map((role) => roleLabels[role] || role).join(', ')}
-                          {' '}({formatDepartmentTargets(notification.target_departments)})
-                        </p>
-                        <p>
-                          Message: {notification.message.length > 90 ? `${notification.message.slice(0, 90)}...` : notification.message}
-                        </p>
-                      </div>
+                      <p className="text-[12.5px] text-[#475569] dark:text-[#b2c2d3]">
+                        {notification.message.length > 110 ? `${notification.message.slice(0, 110)}...` : notification.message}
+                      </p>
+                      <p className="text-[11.5px] text-[#64748b] dark:text-[#94a3b8]">
+                        Target: {notification.target_roles.map((role) => roleLabels[role] || role).join(', ')} ({formatDepartmentTargets(notification.target_departments)})
+                      </p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-muted-foreground">
-                  <Bell className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                  <p>{recentNotifications && recentNotifications.length > 0 ? 'No broadcasts match filters' : 'No broadcasts sent yet'}</p>
-                  <p className="text-sm mt-1">Send a notification to see it logged here.</p>
+                <div className="text-center py-12 text-[#64748b] dark:text-[#94a3b8] border-t border-[#e8e2da] dark:border-[#1c2d3d]">
+                  <p className="text-[13.5px] font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                    {recentNotifications && recentNotifications.length > 0 ? 'No broadcasts match filters' : 'No broadcasts sent yet'}
+                  </p>
+                  <p className="text-[12px] mt-1">Send a notification to see it logged here.</p>
                 </div>
               )}
             </div>
@@ -1474,46 +1456,29 @@ export function AdminDashboard() {
 
         {/* Overview Tab */}
         <TabsContent value="overview">
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 gap-10">
             {/* Roles Distribution */}
-            <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-4">
-              <h3 className="text-lg font-semibold">Users by Role</h3>
+            <section className="space-y-2">
+              <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9] pb-2.5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                Users by Role
+              </h3>
               {stats?.usersByRole && stats.usersByRole.length > 0 ? (
-                <div className="divide-y divide-border/50">
+                <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
                   {stats.usersByRole.map(({ role, count }) => (
-                    <div key={role} className="py-2.5">
+                    <div key={role} className="py-3">
                       <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div
-                            className={cn(
-                              'w-2.5 h-2.5 rounded-full',
-                              role === 'admin'
-                                ? 'bg-destructive'
-                                : role === 'hod'
-                                  ? 'bg-accent'
-                                  : role === 'exam_cell'
-                                    ? 'bg-warning'
-                                    : 'bg-success'
-                            )}
-                          />
-                          <span className="text-sm text-foreground/85">{roleLabels[role] || role}</span>
-                        </div>
-                        <span className="text-sm font-semibold tabular-nums">{count}</span>
+                        <span className="text-[13px] font-medium text-[#475569] dark:text-[#cbd5e1]">
+                          {roleLabels[role] || role}
+                        </span>
+                        <span className="text-[13.5px] font-semibold tabular-nums text-[#18202e] dark:text-[#f1f5f9]">
+                          {count}
+                        </span>
                       </div>
-                      <div className="mt-2 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
+                      <div className="mt-2 h-1 rounded-full bg-[#e8e2da] dark:bg-[#1c2d3d] overflow-hidden">
                         <div
-                          className={cn(
-                            'h-full rounded-full',
-                            role === 'admin'
-                              ? 'bg-destructive'
-                              : role === 'hod'
-                                ? 'bg-accent'
-                                : role === 'exam_cell'
-                                  ? 'bg-warning'
-                                  : 'bg-success'
-                          )}
+                          className="h-full rounded-full bg-[#0d7a6b] dark:bg-[#2dd4bf]"
                           style={{
-                            width: `${maxRoleCount > 0 ? Math.max((count / maxRoleCount) * 100, count > 0 ? 8 : 0) : 0}%`,
+                            width: `${maxRoleCount > 0 ? Math.max((count / maxRoleCount) * 100, count > 0 ? 6 : 0) : 0}%`,
                           }}
                         />
                       </div>
@@ -1521,35 +1486,41 @@ export function AdminDashboard() {
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground text-sm">No role data available</p>
+                <p className="py-6 text-[13px] text-[#64748b] dark:text-[#94a3b8]">No role data available</p>
               )}
-            </div>
+            </section>
 
             {/* Papers by Status */}
-            <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-4">
-              <h3 className="text-lg font-semibold">Papers by Status</h3>
+            <section className="space-y-2">
+              <h3 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9] pb-2.5 border-b border-[#e8e2da] dark:border-[#1c2d3d]">
+                Papers by Status
+              </h3>
               {stats?.papersByStatus && stats.papersByStatus.length > 0 ? (
-                <div className="divide-y divide-border/50">
+                <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
                   {stats.papersByStatus.map(({ status, count }) => (
-                    <div key={status} className="py-2.5">
+                    <div key={status} className="py-3">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm text-foreground/85">{statusLabels[status] || status}</span>
-                        <span className="text-sm font-semibold tabular-nums">{count}</span>
+                        <span className="text-[13px] font-medium text-[#475569] dark:text-[#cbd5e1]">
+                          {statusLabels[status] || status.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
+                        </span>
+                        <span className="text-[13.5px] font-semibold tabular-nums text-[#18202e] dark:text-[#f1f5f9]">
+                          {count}
+                        </span>
                       </div>
-                      <div className="mt-2 h-1.5 rounded-full bg-secondary/60 overflow-hidden">
+                      <div className="mt-2 h-1 rounded-full bg-[#e8e2da] dark:bg-[#1c2d3d] overflow-hidden">
                         <div
                           className={cn(
                             'h-full rounded-full',
                             status === 'approved' || status === 'locked'
-                              ? 'bg-success'
+                              ? 'bg-[#0d7a6b] dark:bg-[#2dd4bf]'
                               : status === 'pending_review' || status === 'submitted'
-                                ? 'bg-warning'
+                                ? 'bg-amber-500'
                                 : status === 'rejected'
-                                  ? 'bg-destructive'
-                                  : 'bg-accent'
+                                  ? 'bg-rose-500'
+                                  : 'bg-slate-400'
                           )}
                           style={{
-                            width: `${maxStatusCount > 0 ? Math.max((count / maxStatusCount) * 100, count > 0 ? 8 : 0) : 0}%`,
+                            width: `${maxStatusCount > 0 ? Math.max((count / maxStatusCount) * 100, count > 0 ? 6 : 0) : 0}%`,
                           }}
                         />
                       </div>
@@ -1557,16 +1528,15 @@ export function AdminDashboard() {
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground text-sm">No papers submitted yet</p>
+                <p className="py-6 text-[13px] text-[#64748b] dark:text-[#94a3b8]">No papers submitted yet</p>
               )}
-            </div>
-
+            </section>
           </div>
         </TabsContent>
 
         {/* Security Tab */}
         <TabsContent value="security">
-          <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-2xl border p-6 shadow-card space-y-4">
+          <div className="pt-2 space-y-4">
             <div className="flex items-center gap-3 mb-2">
               <AlertTriangle className="w-5 h-5 text-warning" />
               <h3 className="text-lg font-semibold">Security Reminder</h3>
@@ -1577,15 +1547,15 @@ export function AdminDashboard() {
               </p>
             </div>
             <div className="grid sm:grid-cols-3 gap-4 mt-4">
-              <div className="p-4 rounded-xl border bg-white/60 dark:bg-secondary/30 backdrop-blur-sm text-center shadow-sm">
+              <div className="py-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] text-center">
                 <p className="text-2xl font-bold">10 MB</p>
                 <p className="text-sm text-muted-foreground">Max File Size</p>
               </div>
-              <div className="p-4 rounded-xl border bg-white/60 dark:bg-secondary/30 backdrop-blur-sm text-center shadow-sm">
+              <div className="py-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] text-center">
                 <p className="text-2xl font-bold">30 min</p>
                 <p className="text-sm text-muted-foreground">Session Timeout</p>
               </div>
-              <div className="p-4 rounded-xl border bg-white/60 dark:bg-secondary/30 backdrop-blur-sm text-center shadow-sm">
+              <div className="py-4 border-b border-[#e8e2da] dark:border-[#1c2d3d] text-center">
                 <p className="text-2xl font-bold">PDF Only</p>
                 <p className="text-sm text-muted-foreground">Allowed Files</p>
               </div>
@@ -1594,6 +1564,7 @@ export function AdminDashboard() {
         </TabsContent>
       </Tabs>
     </div>
+    </HodPageShell>
   );
 }
 

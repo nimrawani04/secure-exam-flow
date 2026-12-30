@@ -109,7 +109,7 @@ export function RequestNewPaperDialog({
       }
 
       // Notify HOD
-      const urgencyPrefix = urgency === 'critical' ? '🚨 CRITICAL: ' : urgency === 'urgent' ? '⚠️ URGENT: ' : '';
+      const urgencyPrefix = urgency === 'critical' ? 'Critical: ' : urgency === 'urgent' ? 'Urgent: ' : '';
       await supabase.from('notifications').insert({
         created_by: user.id,
         title: `${urgencyPrefix}New Paper Requested`,

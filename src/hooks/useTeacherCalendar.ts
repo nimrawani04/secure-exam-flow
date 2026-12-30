@@ -24,18 +24,17 @@ export interface TeacherCalendarEvent {
 function deriveStatus(paperStatus?: PaperStatus | null): TeacherSessionStatus {
   if (!paperStatus) return 'pending';
   if (paperStatus === 'draft') return 'pending';
-  // All other statuses (submitted, pending_review, approved, rejected, 
-  // resubmission_requested, locked) show as "submitted" to the teacher
   return 'submitted';
 }
 
 export function useTeacherCalendar() {
   const { user } = useAuth();
+  const userId = user?.id;
   const [events, setEvents] = useState<TeacherCalendarEvent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchEvents = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setEvents([]);
       setIsLoading(false);
       return;
@@ -44,11 +43,10 @@ export function useTeacherCalendar() {
     try {
       setIsLoading(true);
 
-      // Get teacher's assigned subject IDs
       const { data: assignments } = await supabase
         .from('teacher_subjects')
         .select('subject_id')
-        .eq('teacher_id', user.id);
+        .eq('teacher_id', userId);
 
       const subjectIds = (assignments || []).map((a) => a.subject_id);
       if (subjectIds.length === 0) {
@@ -57,66 +55,68 @@ export function useTeacherCalendar() {
         return;
       }
 
-      // Get department exam sessions for those subjects
-      const { data: sessions, error } = await supabase
-        .from('department_exam_sessions')
-        .select(`
-          id,
-          subject_id,
-          exam_type,
-          semester,
-          exam_date,
-          submission_deadline,
-          status,
-          subjects!inner (name, code)
-        `)
-        .in('subject_id', subjectIds)
-        .eq('status', 'active')
-        .order('exam_date', { ascending: true });
+      const [sessionsRes, papersRes] = await Promise.all([
+        supabase
+          .from('department_exam_sessions')
+          .select(`
+            id,
+            subject_id,
+            exam_type,
+            semester,
+            exam_date,
+            submission_deadline,
+            status,
+            subjects!inner (name, code)
+          `)
+          .in('subject_id', subjectIds)
+          .eq('status', 'active')
+          .order('exam_date', { ascending: true }),
+        supabase
+          .from('exam_papers')
+          .select('id, subject_id, status, version')
+          .in('subject_id', subjectIds)
+          .eq('uploaded_by', userId)
+          .order('version', { ascending: false }),
+      ]);
 
-      if (error) {
-        console.error('Error fetching teacher calendar:', error);
+      if (sessionsRes.error) {
+        console.error('Error fetching teacher calendar:', sessionsRes.error);
         setEvents([]);
         setIsLoading(false);
         return;
       }
 
-      // For each session, check if teacher has submitted a paper
-      const mapped: TeacherCalendarEvent[] = await Promise.all(
-        (sessions || []).map(async (s) => {
-          // Find teacher's best paper for this subject+exam_type
-          const { data: papers } = await supabase
-            .from('exam_papers')
-            .select('id, status')
-            .eq('subject_id', s.subject_id)
-            .eq('uploaded_by', user.id)
-            .order('version', { ascending: false })
-            .limit(1);
+      // Build map of latest paper per subject (1 batch query instead of N queries)
+      const latestPaperBySubject = new Map<string, { id: string; status: PaperStatus }>();
+      for (const p of papersRes.data || []) {
+        if (!latestPaperBySubject.has(p.subject_id)) {
+          latestPaperBySubject.set(p.subject_id, { id: p.id, status: p.status });
+        }
+      }
 
-          const latestPaper = papers?.[0];
-
-          return {
-            id: s.id,
-            subjectId: s.subject_id,
-            subjectName: (s.subjects as any)?.name || 'Unknown',
-            subjectCode: (s.subjects as any)?.code || '',
-            examType: s.exam_type,
-            semester: s.semester,
-            examDate: new Date(s.exam_date),
-            submissionDeadline: new Date(s.submission_deadline),
-            status: deriveStatus(latestPaper?.status),
-            paperId: latestPaper?.id,
-          };
-        })
-      );
+      const mapped: TeacherCalendarEvent[] = (sessionsRes.data || []).map((s) => {
+        const latestPaper = latestPaperBySubject.get(s.subject_id);
+        return {
+          id: s.id,
+          subjectId: s.subject_id,
+          subjectName: (s.subjects as any)?.name || 'Unknown',
+          subjectCode: (s.subjects as any)?.code || '',
+          examType: s.exam_type,
+          semester: s.semester,
+          examDate: new Date(s.exam_date),
+          submissionDeadline: new Date(s.submission_deadline),
+          status: deriveStatus(latestPaper?.status),
+          paperId: latestPaper?.id,
+        };
+      });
 
       setEvents(mapped);
     } catch (err) {
-      console.error('Error:', err);
+      console.error('Error in useTeacherCalendar:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetchEvents();

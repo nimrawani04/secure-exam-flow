@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Upload, Loader2 } from 'lucide-react';
@@ -314,13 +315,16 @@ export default function UploadPaper() {
 
   return (
     <DashboardLayout>
-      <div className="w-full max-w-6xl 2xl:max-w-7xl mx-auto space-y-4 sm:space-y-6 px-4 sm:px-6">
-        <div className="space-y-1.5 sm:space-y-2">
-          <h1 className="text-lg font-semibold sm:text-4xl sm:font-bold">Upload Exam Paper</h1>
-          <p className="text-muted-foreground text-xs sm:text-sm">
-            Submit your question paper securely for HOD review
-          </p>
-        </div>
+      <HodPageShell
+        eyebrow="Teacher · Upload"
+        title={
+          <>
+            Upload Exam <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Paper</em>
+          </>
+        }
+        description="Submit your question paper securely for HOD review."
+      >
+      <div className="w-full space-y-6">
 
         <div className="md:hidden space-y-5 pb-28">
           <form
@@ -421,8 +425,8 @@ export default function UploadPaper() {
 
           <div className="flex flex-col gap-4 lg:flex-1 lg:self-stretch">
             <UploadSidebar deadline={deadline} />
-            <div className="bg-white/70 dark:bg-card/70 backdrop-blur-md rounded-lg border p-5 space-y-3 shadow-lg">
-              <h3 className="text-base font-semibold">Date Sheet</h3>
+            <div className="pt-4 border-t border-[#e8e2da] dark:border-[#1c2d3d] space-y-3">
+              <h3 className="text-[14px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">Date Sheet</h3>
               {dateSheet.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   No exam dates available yet. Please check back later.
@@ -452,6 +456,7 @@ export default function UploadPaper() {
           </div>
         </div>
       </div>
+      </HodPageShell>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 p-4 backdrop-blur md:hidden">
         <Button

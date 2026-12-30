@@ -1,9 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTeacherCalendar, type TeacherSessionStatus } from '@/hooks/useTeacherCalendar';
 import { useTeacherCustomEntries } from '@/hooks/useTeacherCustomEntries';
@@ -169,52 +168,72 @@ export default function TeacherCalendar() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        {/* Header with Add button */}
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Exam Calendar</h1>
-            <p className="text-muted-foreground mt-1">
-              Track your exam dates, submission deadlines, and paper status
-            </p>
+      <HodPageShell
+        eyebrow="Teacher · Calendar"
+        title={
+          <>
+            Exam <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Calendar</em>
+          </>
+        }
+        description="Track your exam dates, submission deadlines, and paper status."
+        actions={<AddCalendarEntryDialog subjects={subjects} onSave={addEntry} />}
+      >
+        <div className="space-y-8">
+          {/* Status strip — matches HOD dashboard */}
+          <div className="grid grid-cols-3 border-y border-[#e8e2da] dark:border-[#1c2d3d] divide-x divide-[#e8e2da] dark:divide-[#1c2d3d]">
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Total
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#0d7a6b] dark:text-[#2dd4bf]">
+                {allEvents.length}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Pending
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#92400e] dark:text-[#fbbf24]">
+                {statusCounts.pending}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1 px-4 sm:px-5 py-3.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#64748b] dark:text-[#b2c2d3]">
+                Submitted
+              </span>
+              <span className="font-sans text-[28px] sm:text-[32px] font-semibold leading-tight tabular-nums text-[#065f46] dark:text-[#34d399]">
+                {statusCounts.submitted}
+              </span>
+            </div>
           </div>
-          <AddCalendarEntryDialog subjects={subjects} onSave={addEntry} />
-        </div>
 
-        {/* Status Legend */}
-        <div className="flex flex-wrap gap-3">
-          {(Object.entries(STATUS_CONFIG) as [TeacherSessionStatus, typeof STATUS_CONFIG[TeacherSessionStatus]][]).map(
-            ([key, cfg]) => {
-              const Icon = cfg.icon;
-              return (
-                <div key={key} className="flex items-center gap-1.5 text-xs">
-                  <span className={cn('h-2.5 w-2.5 rounded-full', cfg.dotClass)} />
-                  <Icon className="h-3 w-3 opacity-70" />
-                  <span className="text-muted-foreground">
-                    {cfg.label} ({statusCounts[key]})
-                  </span>
-                </div>
-              );
-            }
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[auto_1fr]">
-          {/* Calendar */}
-          <Card className="w-full sm:w-fit max-w-full">
-            <CardContent className="p-3">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[336px_1fr] items-start">
+            {/* Calendar */}
+            <section className="mx-auto lg:mx-0">
+              <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2 mb-3 flex items-baseline justify-between">
+                <h2 className="text-[14px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                  Month view
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(new Date())}
+                  className="text-[12px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4"
+                >
+                  Today
+                </button>
+              </div>
               <Calendar
                 mode="single"
                 selected={selectedDate}
                 onSelect={setSelectedDate}
-                className="pointer-events-auto"
+                className="pointer-events-auto p-0"
                 disabled={(date) => startOfDay(date) < today}
                 fromDate={today}
                 modifiers={{
                   hasEvent: (date) => eventsByDate.has(format(date, 'yyyy-MM-dd')),
                 }}
                 modifiersClassNames={{
-                  hasEvent: 'font-bold',
+                  hasEvent: 'font-semibold',
                 }}
                 components={{
                   DayContent: ({ date }) => {
@@ -229,14 +248,11 @@ export default function TeacherCalendar() {
                               <span
                                 key={i}
                                 className={cn(
-                                  'h-1.5 w-1.5 rounded-full',
+                                  'h-1 w-1 rounded-full',
                                   STATUS_CONFIG[ev.status].dotClass
                                 )}
                               />
                             ))}
-                            {dayEvents.length > 3 && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-                            )}
                           </div>
                         )}
                       </div>
@@ -244,183 +260,168 @@ export default function TeacherCalendar() {
                   },
                 }}
               />
-            </CardContent>
-          </Card>
+            </section>
 
-          {/* Selected Day Details */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">
-                {selectedDate ? format(selectedDate, 'EEEE, d MMMM yyyy') : 'Select a date'}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
+            {/* Selected Day Details */}
+            <section className="min-w-0">
+              <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2 mb-3 flex items-baseline justify-between gap-3">
+                <h2 className="text-[14px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                  {selectedDate ? format(selectedDate, 'EEEE, d MMMM yyyy') : 'Select a date'}
+                </h2>
+                <span className="text-[12px] tabular-nums text-[#64748b] dark:text-[#94a3b8]">
+                  {selectedEvents.length} item{selectedEvents.length === 1 ? '' : 's'}
+                </span>
+              </div>
+
               {isLoading ? (
-                <p className="text-muted-foreground text-sm">Loading…</p>
+                <p className="py-8 text-[13px] text-[#64748b] dark:text-[#94a3b8]">Loading…</p>
               ) : selectedEvents.length === 0 ? (
-                <p className="text-muted-foreground text-sm">No exams or deadlines on this date.</p>
+                <p className="py-10 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+                  No exams or deadlines on this date.
+                </p>
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80">
                   {selectedEvents.map((ev) => {
-                    const cfg = STATUS_CONFIG[ev.status];
-                    const Icon = cfg.icon;
                     const isDeadlineDay = isSameDay(ev.submissionDeadline, selectedDate!);
                     const isExamDay = ev.examDate && isSameDay(ev.examDate, selectedDate!);
 
                     return (
                       <div
                         key={`${ev.id}-${isDeadlineDay ? 'dl' : 'ex'}`}
-                        className={cn(
-                          'flex items-start gap-3 rounded-lg border p-3',
-                          cfg.color
-                        )}
+                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
-                        <Icon className="h-5 w-5 mt-0.5 shrink-0" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <p className="font-medium text-sm">{ev.title}</p>
-                            {ev.isHODSession && (
-                              <Badge variant="secondary" className="text-[9px] px-1 py-0">
-                                HOD
-                              </Badge>
-                            )}
+                          <p className="text-[13.5px] font-medium text-[#18202e] dark:text-[#f1f5f9] truncate">
+                            {ev.title}
                             {ev.isCustom && (
-                              <Badge variant="outline" className="text-[9px] px-1 py-0">
-                                <Star className="h-2.5 w-2.5 mr-0.5" />
+                              <span className="ml-2 text-[10.5px] font-normal text-[#64748b] dark:text-[#94a3b8]">
                                 Custom
-                              </Badge>
+                              </span>
                             )}
-                          </div>
-                          <p className="text-xs opacity-80">{ev.subtitle}</p>
-                          <div className="flex flex-wrap gap-1.5 mt-1.5">
-                            {isDeadlineDay && (
-                              <Badge variant="outline" className="text-[10px]">
-                                📅 Submission Deadline
-                              </Badge>
-                            )}
-                            {isExamDay && (
-                              <Badge variant="outline" className="text-[10px]">
-                                📝 Exam Day
-                              </Badge>
-                            )}
-                            <Badge variant="outline" className="text-[10px]">
-                              {cfg.emoji} {cfg.label}
-                            </Badge>
-                          </div>
+                          </p>
+                          <p className="text-[12px] text-[#64748b] dark:text-[#b2c2d3] mt-0.5">
+                            {ev.subtitle}
+                            {isDeadlineDay ? ' · Submission deadline' : ''}
+                            {isExamDay ? ' · Exam day' : ''}
+                          </p>
+                        </div>
 
-                          {/* Actions */}
-                          <div className="flex items-center gap-1.5 mt-2">
-                            {ev.isHODSession && ev.status === 'pending' && (
-                              <Link to="/upload">
-                                <Button size="sm" variant="outline" className="h-7 text-xs gap-1">
-                                  <Upload className="h-3 w-3" />
-                                  Upload Paper
-                                </Button>
-                              </Link>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span
+                            className={cn(
+                              'text-[12px] font-semibold',
+                              ev.status === 'submitted'
+                                ? 'text-[#065f46] dark:text-[#34d399]'
+                                : 'text-[#92400e] dark:text-[#fbbf24]'
                             )}
-                            {ev.isCustom && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-7 text-xs gap-1"
-                                  onClick={() => handleToggle(ev.id, ev.status)}
-                                >
-                                  {ev.status === 'pending' ? (
-                                    <><CheckCircle2 className="h-3 w-3" /> Mark Submitted</>
-                                  ) : (
-                                    <><Clock className="h-3 w-3" /> Mark Pending</>
-                                  )}
-                                </Button>
-                                <AddCalendarEntryDialog
-                                  subjects={subjects}
-                                  onSave={addEntry}
-                                  onUpdate={updateEntry}
-                                  editEntry={{
-                                    id: ev.id,
-                                    title: ev.title,
-                                    subjectId: customEntries.find((c) => c.id === ev.id)?.subjectId || null,
-                                    examType: ev.examType,
-                                    examDate: ev.examDate,
-                                    submissionDeadline: ev.submissionDeadline,
-                                    status: ev.status,
-                                    notes: customEntries.find((c) => c.id === ev.id)?.notes || null,
-                                  }}
-                                  trigger={
-                                    <Button size="sm" variant="ghost" className="h-7 w-7 p-0">
-                                      <Pencil className="h-3 w-3" />
-                                    </Button>
-                                  }
-                                />
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="h-7 w-7 p-0 text-destructive hover:text-destructive"
-                                  onClick={() => handleDelete(ev.id)}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </>
-                            )}
-                          </div>
+                          >
+                            {ev.status === 'submitted' ? 'Submitted' : 'Pending'}
+                          </span>
+                          {ev.isHODSession && ev.status === 'pending' && (
+                            <Link
+                              to="/upload"
+                              className="text-[12px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf] hover:underline underline-offset-4"
+                            >
+                              Upload
+                            </Link>
+                          )}
+                          {ev.isCustom && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleToggle(ev.id, ev.status)}
+                                className="text-[12px] font-medium text-[#475569] dark:text-[#cbd5e1] hover:underline underline-offset-4"
+                              >
+                                {ev.status === 'pending' ? 'Mark done' : 'Reopen'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(ev.id)}
+                                className="text-[12px] font-medium text-rose-600 dark:text-rose-400 hover:underline underline-offset-4"
+                              >
+                                Delete
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     );
                   })}
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </div>
+            </section>
+          </div>
 
-        {/* All upcoming events */}
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg">All Upcoming Entries</CardTitle>
-          </CardHeader>
-          <CardContent>
+          {/* All upcoming entries — flat hairline table */}
+          <section>
+            <div className="border-b border-[#e8e2da] dark:border-[#1c2d3d] pb-2 mb-1 flex items-baseline justify-between gap-3">
+              <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">
+                All upcoming entries
+              </h2>
+              <span className="text-[12px] font-semibold tabular-nums text-[#64748b] dark:text-[#94a3b8]">
+                {allEvents.length} total
+              </span>
+            </div>
+
             {isLoading ? (
-              <p className="text-muted-foreground text-sm">Loading…</p>
+              <p className="py-8 text-[13px] text-[#64748b] dark:text-[#94a3b8]">Loading…</p>
             ) : allEvents.length === 0 ? (
-              <p className="text-muted-foreground text-sm">
+              <p className="py-10 text-center text-[13px] text-[#64748b] dark:text-[#94a3b8]">
                 No entries yet. Add a custom entry or wait for your HOD to create exam sessions.
               </p>
             ) : (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {allEvents
-                  .sort((a, b) => a.submissionDeadline.getTime() - b.submissionDeadline.getTime())
-                  .map((ev) => {
-                    const cfg = STATUS_CONFIG[ev.status];
-                    const Icon = cfg.icon;
-                    return (
-                      <button
-                        key={`${ev.id}-${ev.isCustom ? 'c' : 'h'}`}
-                        onClick={() => setSelectedDate(ev.submissionDeadline)}
-                        className={cn(
-                          'flex items-center gap-2.5 rounded-lg border p-2.5 text-left transition-colors hover:ring-2 hover:ring-ring/30',
-                          cfg.color
-                        )}
-                      >
-                        <span className={cn('h-2.5 w-2.5 rounded-full shrink-0', cfg.dotClass)} />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-medium truncate">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#e8e2da] dark:border-[#1c2d3d] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+                      <th className="py-2.5 pr-4">Title</th>
+                      <th className="py-2.5 px-4">Deadline</th>
+                      <th className="py-2.5 px-4">Exam Date</th>
+                      <th className="py-2.5 pl-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
+                    {[...allEvents]
+                      .sort((a, b) => a.submissionDeadline.getTime() - b.submissionDeadline.getTime())
+                      .map((ev) => (
+                        <tr
+                          key={`${ev.id}-${ev.isCustom ? 'c' : 'h'}`}
+                          onClick={() => setSelectedDate(ev.submissionDeadline)}
+                          className="cursor-pointer transition-colors hover:bg-[#ede9e2]/45 dark:hover:bg-[#131c27]/60"
+                        >
+                          <td className="py-3 pr-4 font-medium text-[#18202e] dark:text-[#f1f5f9]">
                             {ev.title}
-                            {ev.isCustom && <span className="ml-1 opacity-50">★</span>}
-                          </p>
-                          <p className="text-[10px] opacity-70">
-                            Deadline: {format(ev.submissionDeadline, 'd MMM')}
-                            {ev.examDate && ` · Exam: ${format(ev.examDate, 'd MMM')}`}
-                          </p>
-                        </div>
-                        <Icon className="h-3.5 w-3.5 shrink-0 opacity-60" />
-                      </button>
-                    );
-                  })}
+                            {ev.isCustom && (
+                              <span className="ml-2 text-[11px] font-normal text-[#64748b] dark:text-[#94a3b8]">
+                                Custom
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[12px] text-[#475569] dark:text-[#cbd5e1] whitespace-nowrap">
+                            {format(ev.submissionDeadline, 'd MMM yyyy')}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-[12px] text-[#64748b] dark:text-[#94a3b8] whitespace-nowrap">
+                            {ev.examDate ? format(ev.examDate, 'd MMM yyyy') : '—'}
+                          </td>
+                          <td
+                            className={cn(
+                              'py-3 pl-4 text-right font-semibold whitespace-nowrap',
+                              ev.status === 'submitted'
+                                ? 'text-[#065f46] dark:text-[#34d399]'
+                                : 'text-[#92400e] dark:text-[#fbbf24]'
+                            )}
+                          >
+                            {ev.status === 'submitted' ? 'Submitted' : 'Pending'}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </section>
+        </div>
+      </HodPageShell>
     </DashboardLayout>
   );
 }

@@ -190,11 +190,10 @@ export function FileUploadZone({ file, setFile, action }: FileUploadZoneProps) {
   };
 
   return (
-    <div className="space-y-4 sm:bg-card sm:rounded-lg sm:border sm:p-5">
-      <div className="space-y-2">
-        <h2 className="text-lg font-semibold sm:text-lg">Upload File</h2>
-        <div className="h-px bg-border/60 mt-2 sm:hidden" />
-        <p className="text-xs text-muted-foreground/70">
+    <div className="space-y-4">
+      <div className="pb-2 border-b border-[#e8e2da]/70 dark:border-[#1c2d3d]/70">
+        <h2 className="text-[15px] font-semibold text-[#18202e] dark:text-[#f1f5f9]">Upload File</h2>
+        <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-0.5">
           Upload one PDF for the selected paper option.
         </p>
       </div>

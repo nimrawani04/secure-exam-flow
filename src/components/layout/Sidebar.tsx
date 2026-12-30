@@ -146,19 +146,22 @@ export function Sidebar({
 
       let pending = 0;
       const now = new Date();
+      const activeSessionSubjectIds = Array.from(new Set(sessions.map((s) => s.subject_id)));
+      const { data: uploadedPapers } = await supabase
+        .from('exam_papers')
+        .select('subject_id, exam_type')
+        .in('subject_id', activeSessionSubjectIds)
+        .eq('uploaded_by', user.user.id)
+        .in('status', ['pending_review', 'submitted', 'approved', 'locked']);
+
+      const uploadedSet = new Set(
+        (uploadedPapers || []).map((p) => `${p.subject_id}-${p.exam_type}`)
+      );
+
       for (const s of sessions) {
         const deadline = new Date(s.submission_deadline);
         if (deadline.getTime() < now.getTime() - 86400000) continue;
-
-        const { count } = await supabase
-          .from('exam_papers')
-          .select('id', { count: 'exact', head: true })
-          .eq('subject_id', s.subject_id)
-          .eq('exam_type', s.exam_type)
-          .eq('uploaded_by', user.user.id)
-          .in('status', ['pending_review', 'submitted', 'approved', 'locked']);
-
-        if (!count || count === 0) pending++;
+        if (!uploadedSet.has(`${s.subject_id}-${s.exam_type}`)) pending++;
       }
 
       setPendingCalendarCount(pending);

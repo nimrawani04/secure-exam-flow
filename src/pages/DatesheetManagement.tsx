@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { HodPageShell } from '@/components/layout/HodPageShell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -228,14 +229,15 @@ export default function DatesheetManagement() {
   // List view
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Datesheet Management</h1>
-            <p className="text-muted-foreground mt-1">
-              Upload, view, and annotate exam datesheets
-            </p>
-          </div>
+      <HodPageShell
+        eyebrow="Examination Cell · Datesheets"
+        title={
+          <>
+            Datesheet <em className="not-italic text-[#0d7a6b] dark:text-[#2dd4bf]">Management</em>
+          </>
+        }
+        description="Upload, view, and annotate exam datesheets."
+        actions={
           <div>
             <input
               type="file"
@@ -244,7 +246,7 @@ export default function DatesheetManagement() {
               accept=".pdf,.xlsx,.xls,.docx,.doc,.png,.jpg,.jpeg,.webp"
               onChange={handleUpload}
             />
-            <Button asChild disabled={isUploading}>
+            <Button asChild disabled={isUploading} className="h-9 rounded-lg bg-[#0d7a6b] hover:bg-[#0b6a5e] text-white border-0">
               <label htmlFor="datesheet-upload" className="cursor-pointer gap-1.5">
                 {isUploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -255,102 +257,104 @@ export default function DatesheetManagement() {
               </label>
             </Button>
           </div>
-        </div>
-
-        {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : datesheets.length === 0 ? (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-              <FileText className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium">No datesheets uploaded</h3>
-              <p className="text-muted-foreground text-sm mt-1">
-                Upload a PDF, Excel, or Word file to get started
+        }
+      >
+        <div>
+          {isLoading ? (
+            <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-[#64748b] dark:text-[#94a3b8]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#0d7a6b] dark:text-[#2dd4bf]" />
+              Loading datesheets…
+            </div>
+          ) : datesheets.length === 0 ? (
+            <div className="border-y border-[#e8e2da] dark:border-[#1c2d3d] py-16 text-center">
+              <p className="text-[14px] font-medium text-[#18202e] dark:text-[#f1f5f9]">
+                No datesheets uploaded
               </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {datesheets.map((ds) => {
-              const hasAnnotations = Object.values(ds.annotations || {}).some(
-                (strokes) => strokes && strokes.length > 0
-              );
-              return (
-                <Card
-                  key={ds.id}
-                  className="group cursor-pointer transition-all hover:ring-2 hover:ring-ring/30"
-                  onClick={() => openEditor(ds)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-lg bg-primary/10 p-2.5 shrink-0">
-                        <FileText className="h-6 w-6 text-primary" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-sm truncate">{ds.file_name}</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="h-3 w-3" />
-                            {format(new Date(ds.created_at), 'd MMM yyyy')}
-                          </div>
-                          {hasAnnotations && (
-                            <Badge variant="secondary" className="text-[10px]">
-                              Annotated
-                            </Badge>
-                          )}
-                        </div>
-                        <Badge variant="outline" className="text-[10px] mt-1.5">
-                          {ds.file_type.includes('pdf')
-                            ? 'PDF'
-                            : ds.file_type.includes('sheet') || ds.file_type.includes('excel')
-                            ? 'Excel'
-                            : ds.file_type.includes('word') || ds.file_type.includes('document')
-                            ? 'Word'
-                            : 'Image'}
-                        </Badge>
-                      </div>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 text-destructive"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Datesheet</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will permanently delete "{ds.file_name}" and all annotations. This action cannot be undone.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              className="bg-destructive text-destructive-foreground"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDelete(ds);
-                              }}
-                            >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </div>
+              <p className="text-[12.5px] text-[#64748b] dark:text-[#94a3b8] mt-1">
+                Upload a PDF, Excel, or Word file to get started.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#e8e2da] dark:border-[#1c2d3d] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748b] dark:text-[#94a3b8]">
+                    <th className="py-2.5 pr-4">File</th>
+                    <th className="py-2.5 px-4">Type</th>
+                    <th className="py-2.5 px-4">Uploaded</th>
+                    <th className="py-2.5 px-4">Status</th>
+                    <th className="py-2.5 pl-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e8e2da]/70 dark:divide-[#1c2d3d]/80 text-[13px]">
+                  {datesheets.map((ds) => {
+                    const hasAnnotations = Object.values(ds.annotations || {}).some(
+                      (strokes) => strokes && strokes.length > 0
+                    );
+                    const fileLabel = ds.file_type.includes('pdf')
+                      ? 'PDF'
+                      : ds.file_type.includes('sheet') || ds.file_type.includes('excel')
+                        ? 'Excel'
+                        : ds.file_type.includes('word') || ds.file_type.includes('document')
+                          ? 'Word'
+                          : 'Image';
+
+                    return (
+                      <tr
+                        key={ds.id}
+                        onClick={() => openEditor(ds)}
+                        className="cursor-pointer transition-colors hover:bg-[#ede9e2]/45 dark:hover:bg-[#131c27]/60"
+                      >
+                        <td className="py-3.5 pr-4 font-medium text-[#18202e] dark:text-[#f1f5f9] max-w-[340px] truncate">
+                          {ds.file_name}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-[12px] text-[#64748b] dark:text-[#94a3b8]">
+                          {fileLabel}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-[12px] text-[#475569] dark:text-[#cbd5e1] whitespace-nowrap">
+                          {format(new Date(ds.created_at), 'd MMM yyyy')}
+                        </td>
+                        <td className="py-3.5 px-4 text-[12px] font-medium text-[#0d7a6b] dark:text-[#2dd4bf]">
+                          {hasAnnotations ? 'Annotated' : 'Original'}
+                        </td>
+                        <td className="py-3.5 pl-4 text-right" onClick={(e) => e.stopPropagation()}>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <button
+                                type="button"
+                                className="text-[12px] font-medium text-rose-600 dark:text-rose-400 hover:underline underline-offset-4"
+                              >
+                                Delete
+                              </button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Delete Datesheet</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This will permanently delete "{ds.file_name}" and all annotations. This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction
+                                  className="bg-destructive text-destructive-foreground"
+                                  onClick={() => handleDelete(ds)}
+                                >
+                                  Delete
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </HodPageShell>
     </DashboardLayout>
   );
 }

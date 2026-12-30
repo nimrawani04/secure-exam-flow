@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   CommandDialog,
@@ -145,6 +146,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [showRead, setShowRead] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   // Fetch notifications for display
   const { data: notifications, isLoading: notificationsLoading } = useNotifications({
@@ -235,35 +237,35 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       }
 
       // Core navigation routes (Shift + Key)
-      if (key === 'd' || code === 'KeyD') { event.preventDefault(); navigate('/dashboard'); return; }
-      if (key === 'p' || code === 'KeyP') { event.preventDefault(); navigate('/profile'); return; }
-      if (key === 's' || code === 'KeyS') { event.preventDefault(); navigate('/settings'); return; }
+      if (key === 'd' || code === 'KeyD') { event.preventDefault(); event.stopPropagation(); navigate('/dashboard'); return; }
+      if (key === 'p' || code === 'KeyP') { event.preventDefault(); event.stopPropagation(); navigate('/profile'); return; }
+      if (key === 's' || code === 'KeyS') { event.preventDefault(); event.stopPropagation(); navigate('/settings'); return; }
 
       // Role-tailored navigation routes (Shift + Key)
-      if (key === 'r' || code === 'KeyR') { event.preventDefault(); navigate('/review'); return; }
+      if (key === 'r' || code === 'KeyR') { event.preventDefault(); event.stopPropagation(); navigate('/review'); return; }
       if (key === 'e' || code === 'KeyE') {
-        event.preventDefault();
+        event.preventDefault(); event.stopPropagation();
         navigate(profile?.role === 'exam_cell' ? '/exam-cell/panels' : '/hod/panels');
         return;
       }
       if (key === 'c' || code === 'KeyC') {
-        event.preventDefault();
+        event.preventDefault(); event.stopPropagation();
         navigate(profile?.role === 'hod' ? '/hod/subjects' : '/calendar');
         return;
       }
-      if (key === 'u' || code === 'KeyU') { event.preventDefault(); navigate('/upload'); return; }
+      if (key === 'u' || code === 'KeyU') { event.preventDefault(); event.stopPropagation(); navigate('/upload'); return; }
       if (key === 'a' || code === 'KeyA') {
-        event.preventDefault();
+        event.preventDefault(); event.stopPropagation();
         navigate(profile?.role === 'teacher' ? '/teacher/calendar' : '/calendar');
         return;
       }
       if (key === 'm' || code === 'KeyM') {
-        event.preventDefault();
+        event.preventDefault(); event.stopPropagation();
         navigate(profile?.role === 'hod' ? '/department' : '/submissions');
         return;
       }
-      if (key === 't' || code === 'KeyT') { event.preventDefault(); navigate('/exam-cell/datesheets'); return; }
-      if (key === 'i' || code === 'KeyI') { event.preventDefault(); navigate('/inbox'); return; }
+      if (key === 't' || code === 'KeyT') { event.preventDefault(); event.stopPropagation(); navigate('/exam-cell/datesheets'); return; }
+      if (key === 'i' || code === 'KeyI') { event.preventDefault(); event.stopPropagation(); navigate('/inbox'); return; }
     };
 
     window.addEventListener('keydown', onKeyDown, true);
@@ -463,7 +465,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
             </Button>
 
             {/* Mobile Notifications */}
-            <DropdownMenu open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+            <DropdownMenu open={isMobile && notificationsOpen} onOpenChange={setNotificationsOpen}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Notifications" className="relative h-8 w-8">
                   <Bell className="h-4 w-4" />
@@ -547,7 +549,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               </Button>
 
               {/* Notifications */}
-              <DropdownMenu open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+              <DropdownMenu open={!isMobile && notificationsOpen} onOpenChange={setNotificationsOpen}>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="outline"

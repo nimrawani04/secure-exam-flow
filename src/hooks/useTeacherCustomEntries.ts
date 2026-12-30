@@ -71,7 +71,7 @@ export function useTeacherCustomEntries() {
     } finally {
       setIsLoading(false);
     }
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(() => {
     fetchEntries();
